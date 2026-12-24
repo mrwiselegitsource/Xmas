@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#2b0713" />
+<meta name="description" content="Christmas With Elinam ❤️ — a personalised romantic Christmas surprise made with love by Mawuli." />
+<title>Christmas With Elinam ❤️</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>" />
+<!-- Typography: Google Fonts with graceful system fallbacks (works offline / in the future APK too) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/animations.css" />
+<link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-active-screen="welcome">
+
+<!-- Ambient snowfall (drawn by js/media.js, respects prefers-reduced-motion) -->
+<canvas id="snowCanvas" aria-hidden="true"></canvas>
+<div id="fxLayer" aria-hidden="true"></div>
+
+<!-- Slim top chrome -->
+<header id="topChrome" class="hidden-until-started" aria-hidden="true">
+  <div class="chrome-brand">🎄 Christmas With Elinam</div>
+  <div class="chrome-right">
+    <span id="stepLabel" class="step-label"></span>
+    <nav id="progressDots" class="progress-dots" aria-label="Journey progress"></nav>
+  </div>
+</header>
+
+<!-- Music control (never autoplays silently on mobile — starts from a tap) -->
+<button id="musicBtn" class="music-btn" type="button" aria-pressed="false" aria-label="Play background music">
+  <span class="music-note" aria-hidden="true">♪</span>
+  <span id="musicLabel">Play our music</span>
+</button>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<main id="app">
+
+  <!-- ============ 1 · WELCOME (burgundy · gold · Christmas night) ============ -->
+  <section class="screen screen-welcome theme-welcome is-active" id="screen-welcome" data-screen="welcome" data-theme="welcome" aria-label="Welcome">
+    <div class="string-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+    <div class="welcome-inner">
+      <p class="eyebrow reveal">✦ A very special delivery ✦</p>
+      <h1 class="welcome-title reveal">Christmas<br /><span class="script-gold">With Elinam</span></h1>
+      <p class="welcome-sub reveal">Someone special has prepared a little Christmas surprise for you…<br />
+      <span class="welcome-to">For <strong>Avorlenu Nelly Elinam</strong> ❤️</span></p>
+      <button id="startBtn" class="btn btn-gold btn-hero reveal" type="button">Tap to open your surprise 🎁</button>
+      <p class="welcome-hint reveal">Best enjoyed with sound on 🔊 · Made with love by Mawuli</p>
+    </div>
+
+    <div class="welcome-scene" aria-hidden="true">
+      <div class="scene-tree">
+        <div class="tree-star">★</div>
+        <div class="tree-layer l1"></div><div class="tree-layer l2"></div><div class="tree-layer l3"></div>
+        <div class="tree-trunk"></div>
+        <span class="ornament o1"></span><span class="ornament o2"></span><span class="ornament o3"></span><span class="ornament o4"></span><span class="ornament o5"></span>
+      </div>
+      <div class="scene-gift g-red"></div>
+      <div class="scene-gift g-green"></div>
+      <div class="scene-ground"></div>
+    </div>
+  </section>
+
+  <!-- ============ 2 · PERSONAL INTRODUCTION ============ -->
+  <section class="screen theme-intro" id="screen-intro" data-screen="intro" data-theme="intro" aria-label="Introduction" hidden>
+    <div class="center-wrap">
+      <div class="glass-card intro-card">
+        <div class="intro-monogram" aria-hidden="true">E <span>❤️</span> M</div>
+        <p class="eyebrow">Before we begin…</p>
+        <h2 class="screen-title">Hey, <span class="script-inline">my Elinam</span></h2>
+        <p class="intro-text">This little corner of the internet was built for one person only — you. No adverts, no noise. Just a Christmas surprise from <strong>Mawuli</strong>, full of questions, games, laughter and a gift at the end.</p>
+        <ul class="intro-list">
+          <li>🎁 A gift is waiting for you at the end</li>
+          <li>🎲 Games to play — only if you feel like it</li>
+          <li>💌 A letter I wrote just for you</li>
+        </ul>
+        <button class="btn btn-gold" type="button" data-goto="love">Okay, I’m curious… →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 · DO YOU LOVE ME? (emerald · champagne gold) ============ -->
+  <section class="screen theme-love" id="screen-love" data-screen="love" data-theme="love" aria-label="Do you love me" hidden>
+    <div class="center-wrap">
+      <div class="love-card" id="loveCard">
+        <div class="love-hearts-bg" aria-hidden="true">❤️ 💚 ❤️</div>
+        <p class="eyebrow eyebrow-gold">The most important question of Christmas</p>
+        <h2 class="love-question">Elinam,<br />do you love me? <span class="bounce-heart">❤️</span></h2>
+
+        <div id="loveError" class="love-error" role="alert" aria-live="assertive" hidden>
+          <span class="error-code">⚠ SYSTEM</span>
+          <span id="loveErrorText">LOVE VERIFICATION ERROR 404.</span>
+        </div>
+
+        <div class="love-buttons" id="loveButtons">
+          <button id="yesBtn" class="btn btn-yes" type="button">YES ❤️</button>
+          <button id="noBtn" class="btn btn-no" type="button">NO 🙄</button>
+        </div>
+        <p id="loveAttempts" class="love-attempts" aria-live="polite"></p>
+        <p class="tiny-note">Choose wisely. The NO button has… opinions. 😏</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 · VERIFICATION (deep purple · glowing particles) ============ -->
+  <section class="screen theme-verify" id="screen-verify" data-screen="verify" data-theme="verify" aria-label="Love verification" hidden>
+    <div class="verify-particles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="center-wrap">
+      <div class="verify-card">
+        <div class="verify-ring" aria-hidden="true"><span class="verify-heart">❤️</span></div>
+        <h2 class="screen-title light">Verifying love…</h2>
+        <ul id="verifyLines" class="verify-lines" aria-live="polite"></ul>
+        <div class="verify-bar-track"><div id="verifyBar" class="verify-bar"></div></div>
+        <p class="verify-pct"><span id="verifyPct">0</span>% · Love level: <strong>100% ∞</strong></p>
+        <button id="skipVerifyBtn" class="btn btn-ghost-light" type="button">Skip verification →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 · TRUTH OR DARE (royal blue · violet) ============ -->
+  <section class="screen theme-td" id="screen-truthdare" data-screen="truthdare" data-theme="truthdare" aria-label="Truth or dare" hidden>
+    <div class="center-wrap wide">
+      <p class="eyebrow">You said yes. Now the fun begins 😏</p>
+      <h2 class="screen-title light">Truth <span class="td-vs">or</span> Dare?</h2>
+      <p class="td-progress-line"><span id="tdRoundLabel">Challenge 1 of 3</span> <span id="tdHearts" class="td-hearts" aria-label="Completed challenges">○ ○ ○</span></p>
+
+      <!-- Chooser -->
+      <div id="tdChooser" class="td-chooser">
+        <button id="truthBtn" class="td-choice td-truth" type="button">
+          <span class="td-choice-icon">🤫</span><span class="td-choice-name">TRUTH</span>
+          <span class="td-choice-sub">Answer from the heart</span>
+        </button>
+        <button id="dareBtn" class="td-choice td-dare" type="button">
+          <span class="td-choice-icon">🔥</span><span class="td-choice-name">DARE</span>
+          <span class="td-choice-sub">Only if you’re comfortable!</span>
+        </button>
+      </div>
+
+      <!-- Challenge card -->
+      <div id="tdCardWrap" class="td-card-wrap" hidden>
+        <article id="tdCard" class="td-card" aria-live="polite">
+          <p id="tdKicker" class="td-kicker">🤫 YOUR TRUTH</p>
+          <p id="tdText" class="td-text"></p>
+        </article>
+        <div class="td-actions">
+          <button id="tdDoneBtn" class="btn btn-gold" type="button">Done ❤️</button>
+          <button id="tdAnotherBtn" class="btn btn-ghost-light" type="button">Another one ↻</button>
+          <button id="tdBackBtn" class="btn btn-ghost-light" type="button">← Choose again</button>
+        </div>
+        <p class="tiny-note light">Every dare is optional and playful — skip anything, anytime. No pressure, ever. 💛</p>
+      </div>
+
+      <!-- Completion celebration -->
+      <div id="tdCelebration" class="td-celebration glass-card" hidden>
+        <div class="big-emoji">🏆❤️</div>
+        <h3 class="screen-title light small">Three challenges complete!</h3>
+        <p class="intro-text light-text">Look at you — brave, honest and adorable. Mawuli is very proud. 😌</p>
+        <div class="btn-row center">
+          <button id="tdReplayBtn" class="btn btn-ghost-light" type="button">Play again ↻</button>
+          <button id="tdContinueBtn" class="btn btn-gold" type="button">More games →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6 · MORE COUPLES' GAMES (deep teal · plum) ============ -->
+  <section class="screen theme-games" id="screen-games" data-screen="games" data-theme="games" aria-label="More couples games" hidden>
+    <div class="center-wrap wide top">
+      <p class="eyebrow">Level two unlocked 🎮</p>
+      <h2 class="screen-title light">More ways to play <span class="script-inline gold">together</span></h2>
+      <p class="section-sub">Short, sweet and silly. Dip in and out as you like — there’s no losing here. 💕</p>
+
+      <div class="tab-bar" role="tablist" aria-label="Couples games">
+        <button class="tab-btn is-active" type="button" role="tab" data-tab="quiz" aria-selected="true">🧠 Who Knows Who?</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="sentence" aria-selected="false">✍️ Complete My Sentence</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="tot" aria-selected="false">⚖️ This or That</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="memory" aria-selected="false">📸 Memory Challenge</button>
+      </div>
+
+      <!-- Who Knows Who Better -->
+      <div class="tab-panel is-active" data-panel="quiz" role="tabpanel">
+        <div class="glass-card game-card">
+          <p class="game-tag">Guess Mawuli — sweet edition</p>
+          <p id="quizProgress" class="quiz-progress">Question 1 of 5</p>
+          <h3 id="quizQ" class="game-question"></h3>
+          <div id="quizOptions" class="quiz-options"></div>
+          <p id="quizFeedback" class="quiz-feedback" aria-live="polite"></p>
+          <div class="btn-row">
+            <button id="quizNextBtn" class="btn btn-gold" type="button" hidden>Next →</button>
+            <button id="quizRestartBtn" class="btn btn-ghost-light" type="button" hidden>Play again ↻</button>
+          </div>
+          <p id="quizScore" class="quiz-score"></p>
+        </div>
+      </div>
+
+      <!-- Complete My Sentence -->
+      <div class="tab-panel" data-panel="sentence" role="tabpanel" hidden>
+        <div class="glass-card game-card">
+          <p class="game-tag">Finish it your way… then see Mawuli’s</p>
+          <div id="sentenceChips" class="chip-row" role="group" aria-label="Choose a sentence"></div>
+          <p class="sentence-line"><span class="sentence-static" id="sentencePrompt">My favourite thing about you is…</span></p>
+          <label class="visually-hidden" for="sentenceInput">Your completion</label>
+          <textarea id="sentenceInput" class="sentence-input" rows="2" maxlength="180" placeholder="Type your sweet words here…"></textarea>
+          <div class="btn-row"><button id="sentenceSaveBtn" class="btn btn-gold" type="button">Reveal Mawuli’s 💌</button></div>
+          <div id="sentenceReply" class="sentence-reply" hidden>
+            <p class="reply-label">Mawuli would say:</p>
+            <p id="sentenceReplyText" class="reply-text"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- This or That -->
+      <div class="tab-panel" data-panel="tot" role="tabpanel" hidden>
+        <div class="glass-card game-card">
+          <p class="game-tag">Tap one — trust your heart</p>
+          <div id="totGrid" class="tot-grid"></div>
+          <p id="totSummary" class="tot-summary" aria-live="polite">Answered: 0 of 6</p>
+        </div>
+      </div>
+
+      <!-- Memory Challenge -->
+      <div class="tab-panel" data-panel="memory" role="tabpanel" hidden>
+        <div class="game-card">
+          <p class="game-tag center">Tap a photo to flip it over 📸</p>
+          <div class="memory-grid" id="memoryGrid">
+            <button class="memory-card" type="button" data-memory="1" aria-label="Memory one">
+              <span class="memory-face memory-front">
+                <img src="assets/images/memory-1.jpg" alt="A favourite memory of Mawuli and Elinam" onerror="this.classList.add('img-missing')" />
+                <span class="memory-art art-1" aria-hidden="true">🌅</span>
+                <span class="memory-caption">Memory #1</span>
+              </span>
+              <span class="memory-face memory-back"><span class="memory-q">What made this day unforgettable? Tell Mawuli the moment you’d replay forever.</span></span>
+            </button>
+            <button class="memory-card" type="button" data-memory="2" aria-label="Memory two">
+              <span class="memory-face memory-front">
+                <img src="assets/images/memory-2.jpg" alt="A favourite memory of Mawuli and Elinam" onerror="this.classList.add('img-missing')" />
+                <span class="memory-art art-2" aria-hidden="true">☕</span>
+                <span class="memory-caption">Memory #2</span>
+              </span>
+              <span class="memory-face memory-back"><span class="memory-q">Who laughed first that day — you or Mawuli? (Be honest 😏)</span></span>
+            </button>
+            <button class="memory-card" type="button" data-memory="3" aria-label="Memory three">
+              <span class="memory-face memory-front">
+                <img src="assets/images/memory-3.jpg" alt="A favourite memory of Mawuli and Elinam" onerror="this.classList.add('img-missing')" />
+                <span class="memory-art art-3" aria-hidden="true">🎶</span>
+                <span class="memory-caption">Memory #3</span>
+              </span>
+              <span class="memory-face memory-back"><span class="memory-q">If this photo could talk, what would it say about us?</span></span>
+            </button>
+            <button class="memory-card" type="button" data-memory="4" aria-label="Memory four">
+              <span class="memory-face memory-front">
+                <img src="assets/images/memory-4.jpg" alt="A favourite memory of Mawuli and Elinam" onerror="this.classList.add('img-missing')" />
+                <span class="memory-art art-4" aria-hidden="true">✨</span>
+                <span class="memory-caption">Memory #4</span>
+              </span>
+              <span class="memory-face memory-back"><span class="memory-q">Rate this memory out of 10… then tell Mawuli how we make the next one a 20. 💛</span></span>
+            </button>
+          </div>
+          <p class="tiny-note light center">Mawuli: drop your photos into <code>assets/images/</code> named memory-1.jpg … memory-4.jpg and they appear here automatically.</p>
+        </div>
+      </div>
+
+      <div class="btn-row center section-continue">
+        <button id="toContractBtn" class="btn btn-gold btn-hero" type="button" data-goto="contract">Sign something/love-related →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7 · LOVE CONTRACT (warm cream · rose gold) ============ -->
+  <section class="screen theme-contract" id="screen-contract" data-screen="contract" data-theme="contract" aria-label="Love contract" hidden>
+    <div class="center-wrap wide top">
+      <div class="contract-paper" id="contractPaper">
+        <div class="seal-stamp" id="sealStamp" aria-hidden="true">❤️<span>SEALED</span></div>
+        <p class="eyebrow eyebrow-rose">Official · Binding · Extremely romantic</p>
+        <h2 class="contract-title">THE OFFICIAL CHRISTMAS<br /><span class="script-rose">Love Agreement</span></h2>
+        <p class="contract-between">Between <strong>Mawuli</strong> &amp; <strong>Avorlenu Nelly Elinam</strong>, this Christmas and beyond:</p>
+
+        <ul class="clause-list" id="clauseList">
+          <li><button class="clause" type="button" aria-pressed="false"><span class="clause-box">✓</span> We agree to communicate honestly — even the awkward bits. 💬</button></li>
+          <li><button class="clause" type="button" aria-pressed="false"><span class="clause-box">✓</span> We agree to make time for each other, always. ⏰</button></li>
+          <li><button class="clause" type="button" aria-pressed="false"><span class="clause-box">✓</span> We agree to create more beautiful memories together. 📸</button></li>
+          <li><button class="clause" type="button" aria-pressed="false"><span class="clause-box">✓</span> We agree to share laughter, even on difficult days. 😂</button></li>
+          <li><button class="clause" type="button" aria-pressed="false"><span class="clause-box">✓</span> We agree to appreciate the little things — always. 🌸</button></li>
+          <li><button class="clause" type="button" aria-pressed="false"><span class="clause-box">✓</span> We agree that snacks are a love language. 🍿</button></li>
+        </ul>
+        <p class="tiny-note dark">Tap a clause you happily agree to. Tap “Sign with a heart” if handwriting is hard today.</p>
+
+        <div class="sig-area">
+          <label class="sig-label" for="sigInput">Signature (type it, or sign with a heart)</label>
+          <input id="sigInput" class="sig-input" type="text" autocomplete="off" maxlength="40" placeholder="Elinam ❤️" />
+          <div class="sig-pad-wrap">
+            <canvas id="sigCanvas" width="640" height="160" aria-label="Signature drawing pad"></canvas>
+            <button id="sigClearBtn" class="btn btn-small btn-rose-ghost" type="button">Clear drawing</button>
+          </div>
+          <div class="btn-row">
+            <button id="heartSignBtn" class="btn btn-rose" type="button">Sign with a heart ❤️</button>
+            <button id="sealBtn" class="btn btn-gold-dark" type="button">Seal our agreement 🔏</button>
+          </div>
+        </div>
+
+        <div id="contractConfirm" class="contract-confirm" hidden aria-live="polite">
+          <p class="confirm-title">🎉 Agreement sealed!</p>
+          <p>Signed by <strong id="contractNameEcho" class="script-rose sig-echo">Elinam</strong> · <span id="contractDate"></span><br />
+          Witnessed by the Christmas tree, the snowfall, and one very happy boyfriend.</p>
+          <button class="btn btn-gold-dark btn-hero" type="button" data-goto="gift">Now… your gift 🎁 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8 · GIFT REVEAL (deep emerald · red) ============ -->
+  <section class="screen theme-gift" id="screen-gift" data-screen="gift" data-theme="gift" aria-label="Gift reveal" hidden>
+    <div class="center-wrap wide top">
+      <p class="eyebrow eyebrow-gold">One last thing…</p>
+      <h2 class="screen-title light">A gift, made only for <span class="script-inline gold">you</span></h2>
+
+      <div class="gift-stage" id="giftStage">
+        <div id="giftBox" class="gift-box" role="button" tabindex="0" aria-label="Tap to open your Christmas gift">
+          <div class="gift-bow" aria-hidden="true"><span class="bow-loop left"></span><span class="bow-loop right"></span><span class="bow-knot"></span></div>
+          <div class="gift-lid" aria-hidden="true"><span class="lid-ribbon"></span></div>
+          <div class="gift-body" aria-hidden="true"><span class="body-ribbon"></span><span class="gift-tag">For Elinam ❤️</span></div>
+          <div class="gift-beam" aria-hidden="true"></div>
+        </div>
+        <div id="giftParticles" class="gift-particles" aria-hidden="true"></div>
+        <p id="giftHint" class="gift-hint">Tap the gift to open it 🎁</p>
+      </div>
+
+      <!-- The letter -->
+      <div id="letterWrap" class="letter-wrap" hidden>
+        <article class="letter-paper">
+          <p class="letter-stamp" aria-hidden="true">🎄❤️</p>
+          <h3 class="letter-greeting">Merry Christmas, my Elinam ❤️</h3>
+          <p>Another Christmas, and somehow I’m still amazed that I get to call you mine. This year with you has been full of beautiful moments I never want to forget — the laughter that came out of nowhere, the long conversations, and even the quiet days when just hearing your voice made everything feel okay.</p>
+          <p>We haven’t been perfect. We’ve had misunderstandings, stubborn moments, and days where we had to learn each other all over again. But look at us: we grew through it. Every hard day taught us how to love each other better, and every good day reminded me why I’d choose you again and again.</p>
+          <p>Thank you for your patience, your kindness, your smile that fixes more than you know, and for simply being you. I appreciate you more than clever sentences can carry — so I’ll keep showing it, little by little, every day.</p>
+          <p>My hope for the future is simple: more of us. More laughter, more memories, more Christmas mornings waking up grateful that you’re in my life. Whatever comes next, I want to face it holding your hand.</p>
+          <p class="letter-sign">With Love, Mawuli ❤️</p>
+          <p class="letter-ps">P.S. You still owe me a truth or dare rematch. I don’t forget. 😏🎄</p>
+        </article>
+        <div class="btn-row center section-continue">
+          <button id="toFinalBtn" class="btn btn-gold btn-hero" type="button" data-goto="final">One last thing… ✨</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 9 · FINAL (burgundy · gold · festive lights) ============ -->
+  <section class="screen theme-final" id="screen-final" data-screen="final" data-theme="final" aria-label="Final Christmas scene" hidden>
+    <div class="string-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="floating-hearts-bg" id="finalHearts" aria-hidden="true"></div>
+    <div class="center-wrap">
+      <div class="final-inner">
+        <p class="eyebrow">✦ And so… ✦</p>
+        <h2 class="final-title">MERRY CHRISTMAS,<br /><span class="script-gold huge">Elinam</span> ❤️</h2>
+        <p class="final-line">Thank you for being part of my journey.</p>
+        <p class="final-sign script-rose">With Love, Mawuli.</p>
+        <p class="final-ps">May your Christmas be as warm, bright and beautiful as you make every day feel. 🎄✨</p>
+        <button id="replayBtn" class="btn btn-gold btn-hero" type="button">Replay the magic ↻</button>
+        <p class="welcome-hint">Christmas With Elinam ❤️ · Created with love by Mawuli</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Background music: place your file at assets/music/christmas.mp3 (see assets/music/README) -->
+<audio id="bgMusic" loop preload="none" src="assets/music/christmas.mp3"></audio>
+
+<script src="js/navigation.js" defer></script>
+<script src="js/media.js" defer></script>
+<script src="js/truth-dare.js" defer></script>
+<script src="js/love-games.js" defer></script>
+<script src="js/gift.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
