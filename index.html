@@ -73,13 +73,9 @@
         <div class="intro-monogram" aria-hidden="true">E <span>❤️</span> M</div>
         <p class="eyebrow">Before we begin…</p>
         <h2 class="screen-title">Hey, <span class="script-inline">my Elinam</span></h2>
-        <p class="intro-text">This little corner of the internet was built for one person only — you. No adverts, no noise. Just a Christmas surprise from <strong>Mawuli</strong>, full of questions, games, laughter and a gift at the end.</p>
-        <ul class="intro-list">
-          <li>🎁 A gift is waiting for you at the end</li>
-          <li>🎲 Games to play — only if you feel like it</li>
-          <li>💌 A letter I wrote just for you</li>
-        </ul>
-        <button class="btn btn-gold" type="button" data-goto="love">Okay, I’m curious… →</button>
+        <p class="intro-text">Okay, <strong>curious one</strong>… 😏 I hid a little Christmas surprise in here, made only for you. No peeking ahead and no guessing what’s inside — just follow the snowflakes and see what you find. ❄️</p>
+        <p class="intro-whisper">Somewhere between the lights… something with your name on it. 💛</p>
+        <button class="btn btn-gold" type="button" data-goto="love">I’m listening… →</button>
       </div>
     </div>
   </section>
@@ -147,6 +143,13 @@
           <p id="tdKicker" class="td-kicker">🤫 YOUR TRUTH</p>
           <p id="tdText" class="td-text"></p>
         </article>
+        <!-- Truth answers: pick an option (or write your own) — saved on this device -->
+        <div id="tdOptionsWrap" class="td-options-wrap" hidden>
+          <p class="td-options-title">Pick the one that feels true 💛</p>
+          <div id="tdOptions" class="td-options" role="group" aria-label="Truth answer options"></div>
+          <label class="visually-hidden" for="tdCustomAnswer">Or write your own answer</label>
+          <input id="tdCustomAnswer" class="td-custom-input" type="text" maxlength="140" autocomplete="off" placeholder="…or write your own answer" />
+        </div>
         <div class="td-actions">
           <button id="tdDoneBtn" class="btn btn-gold" type="button">Done ❤️</button>
           <button id="tdAnotherBtn" class="btn btn-ghost-light" type="button">Another one ↻</button>
@@ -367,6 +370,23 @@
   </section>
 
 </main>
+
+<!-- Write-to-Mawuli composer: her message + a coded activity report, sent via WhatsApp -->
+<button id="msgOpenBtn" class="msg-open-btn" type="button" aria-haspopup="dialog" aria-label="Write a message to Mawuli">💌 Write to Mawuli</button>
+<div id="msgSheet" class="msg-sheet-overlay" hidden>
+  <div class="msg-sheet" role="dialog" aria-modal="true" aria-labelledby="msgTitle">
+    <h3 id="msgTitle" class="msg-title">💌 A message for Mawuli</h3>
+    <p class="msg-sub">Write anything sweet… When you press send, your message travels to Mawuli on WhatsApp — together with a coded report of all the fun you had. 🔐</p>
+    <label class="visually-hidden" for="msgText">Your message to Mawuli</label>
+    <textarea id="msgText" class="msg-textarea" rows="4" maxlength="600" placeholder="My love, Christmas with you is…"></textarea>
+    <div class="btn-row">
+      <button id="msgSendBtn" class="btn btn-gold" type="button">Send to Mawuli 💌</button>
+      <button id="msgCopyBtn" class="btn btn-ghost-light" type="button">Copy coded message</button>
+      <button id="msgCloseBtn" class="btn btn-ghost-light" type="button">Close</button>
+    </div>
+    <p class="tiny-note light">🔐 Only Mawuli can read the coded part — it’s just for him.</p>
+  </div>
+</div>
 
 <!-- Background music: place your file at assets/music/christmas.mp3 (see assets/music/README) -->
 <audio id="bgMusic" loop preload="none" src="assets/music/christmas.mp3"></audio>

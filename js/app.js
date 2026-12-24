@@ -77,6 +77,9 @@
       if (loveState.saidYes) return;
       var n = loveState.noClicks;
       loveState.noClicks += 1;
+      // Error buzz — every NO tap sounds like a system failure 😏
+      if (window.XmasFX) window.XmasFX.playErrorSound();
+      if (window.XmasLog) window.XmasLog.log("love-question", "Tapped NO (attempt " + loveState.noClicks + ")", "");
 
       errBox.hidden = false;
       errText.textContent = ERRORS[Math.min(n, ERRORS.length - 1)];
@@ -105,6 +108,8 @@
 
     yes.addEventListener("click", function () {
       loveState.saidYes = true;
+      if (window.XmasFX) window.XmasFX.playSuccessSound();
+      if (window.XmasLog) window.XmasLog.log("love-question", "Said YES ❤️", "");
       if (window.XmasFX) {
         window.XmasFX.burstFromElement(yes, 30);
         window.XmasFX.toast("❤️ EXCELLENT CHOICE. Verification commencing…");
@@ -301,6 +306,10 @@
         try {
           localStorage.setItem("elina-contract-signature", typed || "drawn-with-love");
         } catch (e) { /* private mode */ }
+        if (window.XmasLog) {
+          window.XmasLog.log("contract", "Signed & sealed the Love Agreement 🔏", typed || "drawn signature");
+          window.XmasLog.pulse();
+        }
         if (window.XmasFX) {
           window.XmasFX.burstFromElement(stamp, 22);
           window.XmasFX.toast("🔏 Agreement sealed. Legally binding in the court of Christmas. 🎄");
@@ -339,11 +348,82 @@
     }
   }
 
+  /* ==========================================================
+     WRITE TO MAWULI — her message + coded activity report,
+     sent to his WhatsApp. Number lives in XMAS_CONFIG
+     (js/media.js). Empty number → WhatsApp contact picker.
+     ========================================================== */
+  function initMessageComposer() {
+    var openBtn = document.getElementById("msgOpenBtn");
+    var sheet = document.getElementById("msgSheet");
+    var textEl = document.getElementById("msgText");
+    var sendBtn = document.getElementById("msgSendBtn");
+    var copyBtn = document.getElementById("msgCopyBtn");
+    var closeBtn = document.getElementById("msgCloseBtn");
+    if (!openBtn || !sheet || !textEl) return;
+
+    function open() {
+      sheet.hidden = false;
+      openBtn.classList.remove("is-pulsing");
+      setTimeout(function () { textEl.focus(); }, 80);
+    }
+    function close() { sheet.hidden = true; }
+
+    openBtn.addEventListener("click", open);
+    if (closeBtn) closeBtn.addEventListener("click", close);
+    sheet.addEventListener("click", function (e) {
+      if (e.target === sheet) close(); // tap outside the sheet
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !sheet.hidden) close();
+    });
+
+    if (sendBtn) {
+      sendBtn.addEventListener("click", function () {
+        var message = textEl.value.trim();
+        if (!message) {
+          if (window.XmasFX) window.XmasFX.toast("💌 Write a little message first — Mawuli is waiting!");
+          textEl.focus();
+          return;
+        }
+        if (!window.XmasLog) return;
+        // Build report BEFORE logging this send, so it isn't duplicated.
+        var waText = window.XmasLog.buildWhatsAppText(message);
+        var number = ((window.XMAS_CONFIG || {}).whatsappNumber || "").replace(/\D/g, "");
+        var url = number
+          ? "https://wa.me/" + number + "?text=" + encodeURIComponent(waText)
+          : "https://api.whatsapp.com/send?text=" + encodeURIComponent(waText);
+        window.XmasLog.log("message", "Sent Mawuli a WhatsApp message 💌", message.slice(0, 160));
+        window.open(url, "_blank", "noopener");
+        if (window.XmasFX) {
+          window.XmasFX.burstFromElement(sendBtn, 14);
+          window.XmasFX.toast("💌 Opening WhatsApp — your message + coded report are on their way!");
+        }
+        close();
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        var message = textEl.value.trim() || "Merry Christmas, my love ❤️";
+        if (!window.XmasLog) return;
+        var waText = window.XmasLog.buildWhatsAppText(message);
+        function done() {
+          if (window.XmasFX) window.XmasFX.toast("📋 Coded message copied — paste it into Mawuli's WhatsApp.");
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(waText).then(done, done);
+        } else { done(); }
+      });
+    }
+  }
+
   function init() {
     initWelcome();
     initLoveQuestion();
     initContract();
     initFinal();
+    initMessageComposer();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

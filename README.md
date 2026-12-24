@@ -29,7 +29,9 @@ All asset paths are relative, so it also works under any sub-path or offline bun
 
 | What | Where |
 |---|---|
-| Truth/Dare questions | `js/truth-dare.js` — `TRUTHS` / `DARES` arrays at the top |
+| Truth questions + answer options | `js/truth-dare.js` — `TRUTHS` (each: `q` + 4 `options` she picks from) |
+| Truth/Dare game lists | `js/truth-dare.js` — `DARES` array |
+| Mawuli's WhatsApp number | `js/media.js` — `XMAS_CONFIG.whatsappNumber` (international format, digits only) |
 | Quiz questions & answers | `js/love-games.js` — `WHO_KNOWS` |
 | "Complete my sentence" prompts + replies | `js/love-games.js` — `SENTENCES` |
 | This-or-That cards | `js/love-games.js` — `THIS_OR_THAT` |

@@ -82,6 +82,14 @@
   to{opacity:1;transform:none}
 }
 .letter-wrap.is-open .letter-paper{animation:letter-in .9s cubic-bezier(.22,.8,.36,1) both;transform-origin:top center}
+@keyframes msg-pulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.1);box-shadow:0 0 0 8px rgba(255,157,226,.25)}
+}
+@keyframes sheet-up{
+  from{opacity:0;transform:translateY(48px)}
+  to{opacity:1;transform:none}
+}
 @keyframes burst-particle{
   0%{transform:translate(0,0) scale(1);opacity:1}
   100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}

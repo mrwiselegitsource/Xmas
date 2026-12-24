@@ -30,25 +30,23 @@
     var wrap = document.getElementById("progressDots");
     if (!wrap) return;
     wrap.innerHTML = "";
-    JOURNEY.forEach(function (step) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.dataset.goto = step.id;
-      b.setAttribute("aria-label", "Go to: " + step.label);
-      wrap.appendChild(b);
+    // Decorative only — deliberately NOT clickable, so nobody can skip
+    // ahead and spoil the surprises waiting later in the journey.
+    JOURNEY.forEach(function () {
+      wrap.appendChild(document.createElement("span"));
     });
   }
 
   function paintDots() {
-    var dots = document.querySelectorAll("#progressDots button");
+    var dots = document.querySelectorAll("#progressDots span");
     var idx = JOURNEY.findIndex(function (s) { return s.id === current; });
     dots.forEach(function (dot, i) {
       dot.classList.toggle("is-done", i < idx);
       dot.classList.toggle("is-current", i === idx);
     });
+    // Step names stay hidden (see .step-label in CSS) — mystery preserved.
     var label = document.getElementById("stepLabel");
-    var step = JOURNEY[idx];
-    if (label && step) label.textContent = step.label;
+    if (label) label.textContent = "";
   }
 
   /**
