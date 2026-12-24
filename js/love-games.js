@@ -143,6 +143,10 @@
     document.getElementById("quizNextBtn").hidden = last;
     document.getElementById("quizRestartBtn").hidden = !last;
     if (last) {
+      if (window.XmasLog) {
+        window.XmasLog.log("game-quiz", "Who Knows Who Better? finished", "Score: " + quiz.score + "/" + WHO_KNOWS.length);
+        window.XmasLog.pulse();
+      }
       document.getElementById("quizScore").textContent =
         "You knew Mawuli " + quiz.score + " / " + WHO_KNOWS.length +
         " — honestly? He knew it would be a perfect score. ❤️";
@@ -196,6 +200,9 @@
       try {
         localStorage.setItem("elina-sentence-" + sentence.i, mine);
       } catch (e) { /* private mode */ }
+      if (window.XmasLog) {
+        window.XmasLog.log("game-sentence", SENTENCES[sentence.i].prompt, mine || "(just peeked at Mawuli's)");
+      }
       if (mine && window.XmasFX) {
         window.XmasFX.toast("💌 Beautiful. Screenshot that and send it to Mawuli!");
       } else if (window.XmasFX) {
@@ -211,8 +218,10 @@
     var grid = document.getElementById("totGrid");
     if (!grid) return;
     var answered = 0;
+    var picks = [];
+    var loggedAll = false;
 
-    THIS_OR_THAT.forEach(function (item) {
+    THIS_OR_THAT.forEach(function (item, qi) {
       var card = document.createElement("div");
       card.className = "tot-card";
 
@@ -227,6 +236,7 @@
       verdict.className = "tot-verdict";
 
       [item.a, item.b].forEach(function (label) {
+        // (label captured per-button below)
         var b = document.createElement("button");
         b.type = "button";
         b.className = "tot-opt";
@@ -235,10 +245,18 @@
           var wasPicked = b.classList.contains("is-picked");
           opts.querySelectorAll(".tot-opt").forEach(function (o) { o.classList.remove("is-picked"); });
           b.classList.add("is-picked");
+          picks[qi] = item.q + " → " + label;
           verdict.textContent = VERDICTS[Math.floor(Math.random() * VERDICTS.length)];
           if (!wasPicked && !card.dataset.done) {
             card.dataset.done = "1";
             answered += 1;
+          }
+          if (answered >= THIS_OR_THAT.length && !loggedAll) {
+            loggedAll = true;
+            if (window.XmasLog) {
+              window.XmasLog.log("game-this-or-that", "This or That — all answered", picks.join(" | "));
+              window.XmasLog.pulse();
+            }
           }
           document.getElementById("totSummary").textContent =
             answered >= THIS_OR_THAT.length
@@ -261,8 +279,12 @@
     document.querySelectorAll(".memory-card").forEach(function (card) {
       card.addEventListener("click", function () {
         card.classList.toggle("is-flipped");
-        if (card.classList.contains("is-flipped") && window.XmasFX) {
-          window.XmasFX.burstFromElement(card, 8);
+        if (card.classList.contains("is-flipped")) {
+          if (!card.dataset.logged) {
+            card.dataset.logged = "1";
+            if (window.XmasLog) window.XmasLog.log("game-memory", "Memory Challenge — flipped card #" + (card.dataset.memory || "?"), "");
+          }
+          if (window.XmasFX) window.XmasFX.burstFromElement(card, 8);
         }
       });
     });

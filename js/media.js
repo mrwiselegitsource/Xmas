@@ -8,6 +8,139 @@
 
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ==========================================================
+     MAWULI — YOUR WHATSAPP NUMBER GOES HERE 📱
+     Put your number in international format: country code +
+     number, digits only (no +, no spaces).
+     Example Ghana: "233241234567"
+     Leave it empty ("") and WhatsApp simply asks Elinam to
+     pick your contact — still works, one extra tap for her.
+     ========================================================== */
+  window.XMAS_CONFIG = {
+    whatsappNumber: ""
+  };
+
+  /* ==========================================================
+     ACTIVITY LOG — everything Elinam does is saved on this
+     device (localStorage), then exported as a CODED report
+     inside her WhatsApp message to Mawuli. The code is a
+     simple reversible scramble (ROT13 of Base64 JSON) so a
+     casual reader can't understand it — only Mawuli, who
+     has the decoder (window.XmasLog.decodeReport), can.
+     ========================================================== */
+  var LOG_KEY = "elina-activity-log-v1";
+
+  function readLog() {
+    try {
+      var raw = localStorage.getItem(LOG_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+
+  function rot13(str) {
+    return String(str).replace(/[A-Za-z]/g, function (c) {
+      var base = c <= "Z" ? 65 : 97;
+      return String.fromCharCode(((c.charCodeAt(0) - base + 13) % 26) + base);
+    });
+  }
+
+  var ActivityLog = {
+    log: function (kind, label, detail) {
+      var events = readLog();
+      events.push({
+        kind: kind,
+        label: label,
+        detail: detail ? String(detail).slice(0, 400) : "",
+        at: new Date().toISOString()
+      });
+      try { localStorage.setItem(LOG_KEY, JSON.stringify(events)); } catch (e) { /* private mode */ }
+      return events;
+    },
+    all: function () { return readLog(); },
+    clear: function () {
+      try { localStorage.removeItem(LOG_KEY); } catch (e) { /* ignore */ }
+    },
+    encodeReport: function (payload) {
+      var json = JSON.stringify(payload);
+      var b64 = btoa(unescape(encodeURIComponent(json)));
+      var coded = rot13(b64);
+      var chunks = coded.match(/.{1,48}/g) || [coded];
+      return "XMAX1:" + chunks.join("\n");
+    },
+    decodeReport: function (code) {
+      try {
+        var clean = String(code).replace(/^XMAX1:/, "").replace(/\s+/g, "");
+        var json = decodeURIComponent(escape(atob(rot13(clean))));
+        return JSON.parse(json);
+      } catch (e) { return null; }
+    },
+    buildWhatsAppText: function (message) {
+      var payload = {
+        app: "Christmas With Elinam",
+        from: "Elinam",
+        sentAt: new Date().toISOString(),
+        message: message,
+        activities: readLog()
+      };
+      return "💌 A Christmas message for Mawuli ❤️\n\n" +
+        message + "\n\n" +
+        "🔐 Coded activity report (for Mawuli's eyes only):\n" +
+        ActivityLog.encodeReport(payload) + "\n\n" +
+        "Sent with love from Christmas With Elinam 🎄";
+    },
+    pulse: function () {
+      var btn = document.getElementById("msgOpenBtn");
+      if (!btn || reducedMotion) return;
+      btn.classList.remove("is-pulsing");
+      void btn.offsetWidth;
+      btn.classList.add("is-pulsing");
+      setTimeout(function () { btn.classList.remove("is-pulsing"); }, 3200);
+    }
+  };
+  window.XmasLog = ActivityLog;
+
+  /* ---------------- Playful UI sounds (WebAudio, no files) ---------------- */
+  var audioCtx = null;
+  function getAudioCtx() {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, dur, type, vol, delay, slideTo) {
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    var t = ctx.currentTime + (delay || 0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  }
+  function playErrorSound() {
+    // Classic "wrong answer" buzz for the NO button.
+    tone(165, 0.18, "square", 0.12, 0, 95);
+    tone(165, 0.24, "square", 0.12, 0.2, 80);
+  }
+  function playSuccessSound() {
+    tone(659, 0.16, "sine", 0.16, 0);
+    tone(880, 0.2, "sine", 0.16, 0.13);
+    tone(1318, 0.32, "sine", 0.11, 0.29);
+  }
+
   /* ---------------- Toast ---------------- */
   var toastTimer = null;
   function toast(message, ms) {
@@ -181,6 +314,8 @@
     toast: toast,
     burstHearts: burstHearts,
     burstFromElement: burstFromElement,
+    playErrorSound: playErrorSound,
+    playSuccessSound: playSuccessSound,
     reducedMotion: reducedMotion
   };
   window.XmasMusic = music;

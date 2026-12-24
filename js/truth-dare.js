@@ -7,20 +7,23 @@
 (function () {
   "use strict";
 
-  /* Mawuli: edit these lists freely — your words, your game. */
+  /* Mawuli: edit these lists freely — your words, your game.
+     Each TRUTH has 4 answer options Elinam can pick from (or she
+     can write her own). Her chosen answer is saved on her device
+     and included in the coded WhatsApp report she can send you. */
   var TRUTHS = [
-    "What was the first thing you noticed about Mawuli?",
-    "When do you miss me the most?",
-    "What's one thing I do that makes you smile every single time?",
-    "What's your favourite memory of us so far?",
-    "If we could spend one perfect day together, what would we do?",
-    "Who is more stubborn between us? Defend your answer 😏",
-    "What is one thing you wish we did more often?",
-    "What's something about Mawuli that you secretly find cute?",
-    "Which of my habits do you find most endearing?",
-    "If you could relive one day with me, which day would it be?",
-    "What's a compliment you've been meaning to give me?",
-    "What song reminds you of us, and why?"
+    { q: "What was the first thing you noticed about Mawuli?", options: ["His smile 😊", "His voice", "His confidence", "His kindness"] },
+    { q: "When do you miss me the most?", options: ["When we're apart", "At night, before bed 🌙", "When something funny happens", "Honestly… all the time"] },
+    { q: "What's one thing I do that makes you smile every single time?", options: ["Your silly jokes 😂", "Your random sweet messages", "Your laugh", "Just being you, honestly"] },
+    { q: "What's your favourite memory of us so far?", options: ["Our long talks 💬", "That day we laughed non-stop", "Our first outing together", "Every ordinary day with you"] },
+    { q: "If we could spend one perfect day together, what would we do?", options: ["Beach + sunset 🌅", "Movie + cuddles 🍿", "Food tour + laughter", "Doing absolutely nothing, together"] },
+    { q: "Who is more stubborn between us?", options: ["Mawuli, obviously 😏", "Me, and I stand by it 🙋‍♀️", "Both of us, equally", "Depends who's hungry"] },
+    { q: "What is one thing you wish we did more often?", options: ["Long calls 📞", "Dates out 🎬", "Random 'thinking of you' texts", "Photos together 📸"] },
+    { q: "What's something about Mawuli that you secretly find cute?", options: ["His serious face", "The way he laughs", "His little habits", "Everything, honestly ❤️"] },
+    { q: "Which of my habits do you find most endearing?", options: ["How you check on me", "Your voice notes 🎙️", "Your jokes", "Your kindness to everyone"] },
+    { q: "If you could relive one day with me, which day would it be?", options: ["The day we first talked properly", "That unforgettable outing", "A random ordinary day", "Today — right now ✨"] },
+    { q: "What's a compliment you've been meaning to give me?", options: ["You make ordinary days special", "Your smile is my favourite view", "You're my favourite person", "You always smell nice"] },
+    { q: "What song reminds you of us, and why?", options: ["Our song 🎶 (you know the one)", "Any love song, suddenly", "That song from when we first met", "All of them — they're all yours now"] }
   ];
 
   var DARES = [
@@ -88,14 +91,44 @@
     els.chooser.style.display = "";
   }
 
+  function renderTruthOptions() {
+    els.options.innerHTML = "";
+    state.currentOptions.forEach(function (label) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "td-option";
+      b.textContent = label;
+      b.addEventListener("click", function () {
+        state.truthAnswer = label;
+        if (els.customAnswer) els.customAnswer.value = label;
+        els.options.querySelectorAll(".td-option").forEach(function (o) {
+          o.classList.toggle("is-picked", o === b);
+        });
+        els.doneBtn.disabled = false;
+        if (window.XmasFX) window.XmasFX.burstFromElement(b, 6);
+      });
+      els.options.appendChild(b);
+    });
+  }
+
   function revealChallenge(type) {
     state.currentType = type;
-    state.currentText = pick(type);
+    var item = pick(type);
+    state.currentText = type === "truth" ? item.q : item;
+    state.currentOptions = type === "truth" ? (item.options || []) : [];
+    state.truthAnswer = "";
 
     els.chooser.style.display = "none";
     els.chooser.hidden = true;
     els.celebration.hidden = true;
     els.cardWrap.hidden = false;
+
+    // Truths need a picked/typed answer before "Done" works;
+    // dares are actions, so Done is ready right away.
+    els.doneBtn.disabled = type === "truth";
+    if (els.customAnswer) els.customAnswer.value = "";
+    els.optionsWrap.hidden = type !== "truth";
+    if (type === "truth") renderTruthOptions();
 
     els.card.className = "td-card is-" + type + " is-shuffling";
     els.kicker.textContent = type === "truth" ? "🤫 YOUR TRUTH" : "🔥 YOUR DARE";
@@ -111,6 +144,22 @@
   }
 
   function completeChallenge() {
+    // Truths must have a picked or written answer — and it gets saved.
+    if (state.currentType === "truth") {
+      var answer = (els.customAnswer ? els.customAnswer.value : "").trim() || state.truthAnswer;
+      if (!answer) {
+        if (window.XmasFX) window.XmasFX.toast("💛 Pick an option — or write your own answer first.");
+        return;
+      }
+      state.truthAnswer = answer;
+      if (window.XmasLog) {
+        window.XmasLog.log("truth-answer", state.currentText, answer);
+        window.XmasLog.pulse();
+      }
+    } else if (window.XmasLog && state.currentType === "dare") {
+      window.XmasLog.log("dare-done", state.currentText.slice(0, 120), "");
+      window.XmasLog.pulse();
+    }
     state.completed += 1;
     paintProgress();
     if (window.XmasFX) window.XmasFX.burstFromElement(els.doneBtn, 16);
@@ -129,7 +178,7 @@
     state.round = state.completed + 1;
     paintProgress();
     saveProgress();
-    if (window.XmasFX) window.XmasFX.toast("❤️ Done! Challenge " + (state.completed + 1) + " of 3 — pick Truth or Dare.");
+    if (window.XmasFX) window.XmasFX.toast("❤️ Done! Challenge " + (state.completed + 1) + " of 3 — pick Truth or Dare. (💌 Want to tell Mawuli something? The button’s bottom-left.)");
     showChooser();
   }
 
@@ -166,6 +215,9 @@
       celebration: document.getElementById("tdCelebration"),
       truthBtn: document.getElementById("truthBtn"),
       dareBtn: document.getElementById("dareBtn"),
+      optionsWrap: document.getElementById("tdOptionsWrap"),
+      options: document.getElementById("tdOptions"),
+      customAnswer: document.getElementById("tdCustomAnswer"),
       doneBtn: document.getElementById("tdDoneBtn"),
       anotherBtn: document.getElementById("tdAnotherBtn"),
       backBtn: document.getElementById("tdBackBtn"),
@@ -176,6 +228,17 @@
 
     els.truthBtn.addEventListener("click", function () { revealChallenge("truth"); });
     els.dareBtn.addEventListener("click", function () { revealChallenge("dare"); });
+    if (els.customAnswer) {
+      els.customAnswer.addEventListener("input", function () {
+        state.truthAnswer = els.customAnswer.value.trim();
+        if (state.truthAnswer) {
+          els.doneBtn.disabled = false;
+          els.options.querySelectorAll(".td-option").forEach(function (o) {
+            o.classList.toggle("is-picked", o.textContent === state.truthAnswer);
+          });
+        }
+      });
+    }
     els.doneBtn.addEventListener("click", completeChallenge);
     els.anotherBtn.addEventListener("click", function () {
       if (state.currentType) revealChallenge(state.currentType);

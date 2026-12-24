@@ -181,8 +181,8 @@ code{background:rgba(0,0,0,.25);padding:1px 7px;border-radius:6px;font-size:.85e
 .intro-card{max-width:540px}
 .intro-monogram{font-family:var(--font-serif);font-size:1.5rem;font-weight:700;color:var(--gold-light);margin-bottom:18px;letter-spacing:.15em}
 .intro-monogram span{font-size:1.1em;animation:heartbeat 1.6s ease-in-out infinite;display:inline-block}
-.intro-list{list-style:none;padding:0;margin:22px auto 28px;text-align:left;max-width:380px;display:grid;gap:12px;font-size:1.02rem}
-.intro-list li{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 16px}
+/* Deliberately vague — she should discover everything herself, one tap at a time */
+.intro-whisper{font-family:var(--font-script);font-size:clamp(1.5rem,5vw,1.9rem);color:var(--gold-light);margin:20px 0 26px;line-height:1.4}
 
 /* ---- Love question ---- */
 .love-card{
@@ -427,3 +427,31 @@ code{background:rgba(0,0,0,.25);padding:1px 7px;border-radius:6px;font-size:.85e
 
 /* Burst hearts (spawned by js/media.js) */
 .burst-heart{position:fixed;pointer-events:none;z-index:65;will-change:transform,opacity}
+
+/* ---- Write-to-Mawuli composer ---- */
+.msg-open-btn{
+  position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:55;
+  display:none;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:999px;
+  border:1px solid rgba(255,157,226,.7);background:rgba(40,10,34,.78);color:#ffd9f2;
+  backdrop-filter:blur(8px);font-weight:700;font-size:.92rem;box-shadow:var(--shadow-md);
+  transition:transform .18s ease;
+}
+body.journey-started .msg-open-btn{display:inline-flex}
+.msg-open-btn:active{transform:scale(.96)}
+.msg-open-btn.is-pulsing{animation:msg-pulse 1s ease-in-out 3}
+.msg-sheet-overlay{
+  position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(10,4,18,.62);backdrop-filter:blur(4px);padding:14px;
+}
+.msg-sheet{
+  width:min(96vw,540px);max-height:88svh;overflow:auto;border-radius:26px;padding:26px 22px;
+  background:linear-gradient(165deg,#3a1540,#1d0a2e);border:1px solid rgba(255,157,226,.45);
+  box-shadow:var(--shadow-lg);animation:sheet-up .45s cubic-bezier(.22,.8,.36,1) both;
+}
+.msg-title{font-family:var(--font-serif);font-size:1.55rem;margin:0 0 8px;color:#fff}
+.msg-sub{color:rgba(255,255,255,.85);line-height:1.55;margin:0 0 16px}
+.msg-textarea{
+  width:100%;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);
+  color:#fff;font-family:inherit;font-size:1.05rem;padding:14px 16px;resize:vertical;
+}
+.msg-textarea::placeholder{color:rgba(255,255,255,.45)}

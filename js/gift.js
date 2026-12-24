@@ -59,6 +59,10 @@
         window.XmasFX.burstHearts(window.innerWidth / 2, window.innerHeight / 2, 24);
         window.XmasFX.toast("🎁 Merry Christmas, my Elinam ❤️");
       }
+      if (window.XmasLog) {
+        window.XmasLog.log("gift", "Opened the Christmas gift 🎁", "");
+        window.XmasLog.pulse();
+      }
     }, stepDelay);
 
     setTimeout(function () {
