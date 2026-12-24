@@ -1,0 +1,97 @@
+/* ============================================================
+   Christmas With Elinam ❤️ — animations.css
+   Screen transitions, reveals, and every keyframe.
+   ============================================================ */
+
+/* Screen entrance */
+.screen.is-active{animation:screen-in .7s cubic-bezier(.22,.8,.36,1) both}
+@keyframes screen-in{
+  from{opacity:0;transform:translateY(26px) scale(.995)}
+  to{opacity:1;transform:none}
+}
+.reveal{animation:reveal-up .9s cubic-bezier(.22,.8,.36,1) both}
+.welcome-inner .reveal:nth-child(2){animation-delay:.12s}
+.welcome-inner .reveal:nth-child(3){animation-delay:.26s}
+.welcome-inner .reveal:nth-child(4){animation-delay:.42s}
+.welcome-inner .reveal:nth-child(5){animation-delay:.56s}
+@keyframes reveal-up{
+  from{opacity:0;transform:translateY(28px)}
+  to{opacity:1;transform:none}
+}
+
+@keyframes bulb-twinkle{
+  0%,100%{opacity:1;filter:brightness(1.25)}
+  50%{opacity:.45;filter:brightness(.7)}
+}
+@keyframes star-pulse{
+  0%,100%{transform:translateX(-50%) scale(1) rotate(0deg)}
+  50%{transform:translateX(-50%) scale(1.22) rotate(8deg)}
+}
+@keyframes heartbeat{
+  0%,100%{transform:scale(1)}
+  25%{transform:scale(1.18)}
+  45%{transform:scale(.96)}
+  60%{transform:scale(1.12)}
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-9px) rotate(-1deg)}
+  40%{transform:translateX(9px) rotate(1deg)}
+  60%{transform:translateX(-6px)}
+  80%{transform:translateX(6px)}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes line-in{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes particle-float{
+  0%,100%{transform:translateY(0);opacity:.55}
+  50%{transform:translateY(-26px);opacity:1}
+}
+@keyframes pop-in{
+  from{opacity:0;transform:scale(.85) translateY(14px)}
+  to{opacity:1;transform:none}
+}
+@keyframes card-shuffle{
+  0%{transform:scale(.94) rotate(-2deg);opacity:.5;filter:blur(2px)}
+  55%{transform:scale(1.03) rotate(1.5deg);opacity:1;filter:none}
+  100%{transform:none}
+}
+@keyframes note-bob{
+  0%,100%{transform:translateY(0) rotate(-6deg)}
+  50%{transform:translateY(-4px) rotate(8deg)}
+}
+@keyframes hint-bob{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+}
+@keyframes gift-glow{
+  0%,100%{filter:drop-shadow(0 0 6px rgba(243,201,107,.5))}
+  50%{filter:drop-shadow(0 0 30px rgba(243,201,107,.95))}
+}
+@keyframes seal-stamp{
+  0%{transform:rotate(12deg) scale(2.6);opacity:0}
+  60%{transform:rotate(12deg) scale(.92);opacity:1}
+  100%{transform:rotate(12deg) scale(1);opacity:1}
+}
+@keyframes heart-rise{
+  0%{transform:translateY(0) rotate(0deg) scale(.8);opacity:0}
+  10%{opacity:.9}
+  100%{transform:translateY(-108vh) rotate(40deg) scale(1.15);opacity:.15}
+}
+@keyframes letter-in{
+  from{opacity:0;transform:translateY(40px) scaleY(.7) rotateX(18deg)}
+  to{opacity:1;transform:none}
+}
+.letter-wrap.is-open .letter-paper{animation:letter-in .9s cubic-bezier(.22,.8,.36,1) both;transform-origin:top center}
+@keyframes burst-particle{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}
+}
+.gift-particles span.is-burst{animation:burst-particle 1.3s ease-out both}
+
+/* Respect reduced motion: calm everything down, keep meaning. */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .string-lights span{animation:none;opacity:1}
+  .gift-box.is-open .gift-lid{transition-duration:.01ms}
+}

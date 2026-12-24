@@ -1,0 +1,64 @@
+/* ============================================================
+   Christmas With Elinam ❤️ — responsive.css
+   Mobile-first design; these are adjustments for larger
+   screens, small phones, and short landscape phones.
+   ============================================================ */
+
+@media (min-width:720px){
+  .memory-grid{grid-template-columns:repeat(4,1fr)}
+  .memory-card{height:230px}
+  .td-chooser{gap:24px}
+  .td-choice{min-height:230px}
+  .tot-grid{grid-template-columns:repeat(3,1fr)}
+  .scene-tree{width:230px;height:250px}
+  .g-red{left:calc(50% - 220px)}
+  .g-green{left:calc(50% + 150px)}
+}
+
+@media (max-width:480px){
+  .center-wrap{padding:78px 14px 118px}
+  .glass-card{padding:26px 18px}
+  .td-chooser{gap:12px}
+  .td-choice{min-height:168px;padding:24px 10px}
+  .td-choice-name{font-size:1.35rem}
+  .td-choice-icon{font-size:2.5rem}
+  .tot-grid{grid-template-columns:1fr 1fr}
+  .tot-q{font-size:.98rem}
+  .memory-grid{gap:12px}
+  .memory-card{height:186px}
+  .memory-q{font-size:.98rem}
+  .contract-paper{padding:24px 18px}
+  .seal-stamp{width:72px;height:72px;top:14px;right:14px}
+  .chrome-brand{display:none}
+  .step-label{font-size:.68rem}
+  .music-btn{padding:10px 14px;font-size:.86rem}
+  .tab-btn{font-size:.86rem;padding:10px 14px}
+  .gift-box{transform:scale(.9)}
+  .gift-box:hover{transform:scale(.94)}
+  .welcome-inner{padding-bottom:220px}
+  .btn-hero{width:min(100%,360px)}
+  .td-actions .btn,.btn-row .btn{flex:1 1 auto}
+}
+
+@media (max-width:360px){
+  .memory-grid{grid-template-columns:1fr}
+  .memory-card{height:200px}
+  .tot-grid{grid-template-columns:1fr}
+  .love-buttons{gap:12px}
+}
+
+/* Short landscape phones (e.g. playing sideways) */
+@media (max-height:500px) and (orientation:landscape){
+  .welcome-inner{padding:70px 20px 170px}
+  .welcome-title{font-size:2.2rem}
+  .welcome-scene{height:170px}
+  .scene-tree{transform:translateX(-50%) scale(.68);transform-origin:bottom center}
+  .center-wrap{padding-top:64px}
+  .screen{min-height:100svh}
+}
+
+/* Large screens: keep the romance centred and cinematic */
+@media (min-width:1200px){
+  .welcome-title{font-size:6.2rem}
+  .final-title{font-size:5.2rem}
+}
