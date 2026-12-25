@@ -38,6 +38,9 @@ All asset paths are relative, so it also works under any sub-path or offline bun
 | The Christmas letter | `index.html` — the `<article class="letter-paper">` in the gift section |
 | Background music | drop a file at `assets/music/christmas.mp3` (see guide below) |
 | Memory photos | drop photos at `assets/images/memory-1.jpg` … `memory-4.jpg` |
+| Couple portraits (finale frames) | `assets/images/mawuli.jpg` + `assets/images/elinam.jpg` (monogram placeholders until added) |
+| Her video (finale video box) | `assets/videos/her-video.mp4` — see `assets/videos/README.md` (upload via GitHub → commit to `main` → Vercel serves it; keep ≲20 MB) |
+| Our song ("Our music" ♪ mode) | `assets/music/christmas.mp3` in `assets/music/` (same GitHub upload) |
 | Voice notes | `assets/audio/` (ready for future voice-message features) |
 
 ### Music 🎵 — per-page tracks + "our song"
