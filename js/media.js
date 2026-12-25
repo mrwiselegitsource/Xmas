@@ -162,8 +162,10 @@
   }
 
   /* ---------------- UI click sound for every button ----------------
-     Primary: bundled assets/audio/click.wav — Kenney's CC0 "click2"
-     (see assets/audio/KENNEY-CC0-LICENSE.txt), reliable & instant.
+     Primary: bundled assets/audio/click.wav — Kenney's CC0 recorded
+     mouse-click ("mouseclick1", trimmed/normalized; see
+     assets/audio/KENNEY-CC0-LICENSE.txt), reliable & instant.
+     Mawuli can replace that one file with his own short click.
      Fallback: a synthesized WebAudio tick if the file can't play.
      The love question keeps its dedicated sounds (buzz / chime),
      so the generic click is skipped for YES/NO. */
@@ -177,9 +179,9 @@
       var osc = ctx.createOscillator();
       var g = ctx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(1950, t);
-      g.gain.setValueAtTime(0.12, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      osc.frequency.setValueAtTime(1500, t);
+      g.gain.setValueAtTime(0.05, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
       osc.connect(g); g.connect(ctx.destination);
       osc.start(t); osc.stop(t + 0.09);
       var len = Math.max(1, Math.floor(ctx.sampleRate * 0.03));
@@ -203,7 +205,7 @@
         if (!clickAudio) {
           clickAudio = new Audio("assets/audio/click.wav");
           clickAudio.preload = "auto";
-          clickAudio.volume = 0.9;
+          clickAudio.volume = 0.7;
           clickAudio.addEventListener("error", function () { clickFileFailed = true; }, true);
         }
         clickAudio.currentTime = 0;

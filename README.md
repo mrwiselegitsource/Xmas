@@ -74,7 +74,7 @@ Everything is saved on Elinam's device first (`localStorage`, key `elina-activit
 
 ### 🔊 Sounds
 
-Every button plays a short, professional UI **click** — Kenney's CC0 `click2` sound, bundled at `assets/audio/click.wav` (license in `assets/audio/KENNEY-CC0-LICENSE.txt`, original pack: https://kenney.nl/assets/ui-audio), with a synthesized WebAudio fallback if the file can't play. Want a different click? Send a sound file or a download link in chat and it can be swapped in. The love question keeps dedicated sounds: **NO** gets a classic error buzz and **YES** a happy chime (WebAudio — no extra files needed).
+Every button plays a short, professional UI **click** — Kenney's CC0 recorded mouse-click (`mouseclick1`, trimmed), bundled at `assets/audio/click.wav` (license in `assets/audio/KENNEY-CC0-LICENSE.txt`, original pack: https://kenney.nl/assets/ui-audio), with a synthesized WebAudio fallback if the file can't play. Want a different click? Send a sound file or a download link in chat and it can be swapped in. The love question keeps dedicated sounds: **NO** gets a classic error buzz and **YES** a happy chime (WebAudio — no extra files needed).
 
 ## Project structure
 
