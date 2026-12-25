@@ -74,6 +74,8 @@ body.journey-started #topChrome{opacity:1;pointer-events:auto}
 .music-btn[aria-pressed="true"]{background:var(--gold);color:#4a2400}
 .music-note{font-size:1.15rem;line-height:1}
 .music-btn.is-playing .music-note{animation:note-bob 1.1s ease-in-out infinite}
+.music-btn.is-ours{background:linear-gradient(160deg,#ffb3c8,#e83e6b);color:#fff;border-color:#ffd9e4}
+.music-credit a{color:var(--gold-light)}
 
 .toast{
   position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translate(-50%,16px);

@@ -28,15 +28,15 @@
 
   var DARES = [
     "Call Mawuli and greet him with: “Hello, my baby!” 📞",
-    "Give Mawuli a romantic nickname he must answer to for the rest of the day.",
+    { t: "Give Mawuli a romantic nickname he must answer to for the rest of the day.", options: ["My Love ❤️", "Baby", "Sweetheart", "King of Christmas 👑"] },
     "Send Mawuli a sweet 10-second voice message. 🎙️",
     "Call Mawuli “My Love” for the next seven days. (Yes, seven. We checked.)",
-    "Send Mawuli your most dramatic virtual kiss. 💋",
+    { t: "Send Mawuli your most dramatic virtual kiss.", options: ["The most dramatic kiss 💋", "Sweet cheek kiss 😘", "Flying kiss 🫧", "Kiss on the forehead 💛"] },
     "Tell Mawuli three things you genuinely appreciate about him.",
-    "Choose a romantic activity you would like to experience together — and claim it.",
+    { t: "Choose a romantic activity you would like to experience together — and claim it.", options: ["Movie night 🍿", "Dinner date 🍽️", "Beach walk 🌅", "Picnic in the park 🧺"] },
     "Send Mawuli a surprise good-morning message tomorrow. 🌅",
     "Record yourself saying: “Merry Christmas, my love!” 🎄",
-    "Give Mawuli a special Christmas title, e.g. “Official Chief of Cuddles”. 👑",
+    { t: "Give Mawuli a special Christmas title.", options: ["Chief of Cuddles 🤗", "Official Smile Officer 😄", "Keeper of Elinam's Heart ❤️", "Mr. Merry Christmas 🎄"] },
     "Text Mawuli the cheesiest love line you can find. Bonus points for drama.",
     "Send a selfie with your best holiday smile. 📸"
   ];
@@ -114,8 +114,8 @@
   function revealChallenge(type) {
     state.currentType = type;
     var item = pick(type);
-    state.currentText = type === "truth" ? item.q : item;
-    state.currentOptions = type === "truth" ? (item.options || []) : [];
+    state.currentText = type === "truth" ? item.q : (item.t || item);
+    state.currentOptions = item.options || [];
     state.truthAnswer = "";
 
     els.chooser.style.display = "none";
@@ -123,12 +123,19 @@
     els.celebration.hidden = true;
     els.cardWrap.hidden = false;
 
-    // Truths need a picked/typed answer before "Done" works;
-    // dares are actions, so Done is ready right away.
-    els.doneBtn.disabled = type === "truth";
-    if (els.customAnswer) els.customAnswer.value = "";
-    els.optionsWrap.hidden = type !== "truth";
-    if (type === "truth") renderTruthOptions();
+    // Anything with options (all Truths + selection dares) needs a
+    // picked/typed choice before "Done" works; plain action dares are
+    // ready right away.
+    var needsSelection = state.currentOptions.length > 0;
+    els.doneBtn.disabled = needsSelection;
+    if (els.customAnswer) {
+      els.customAnswer.value = "";
+      els.customAnswer.placeholder = type === "truth" ? "…or write your own answer" : "…or write your own choice";
+    }
+    els.optionsWrap.hidden = !needsSelection;
+    var titleEl = document.getElementById("tdOptionsTitle");
+    if (titleEl) titleEl.textContent = type === "truth" ? "Pick the one that feels true 💛" : "Pick your move 🔥";
+    if (needsSelection) renderTruthOptions();
 
     els.card.className = "td-card is-" + type + " is-shuffling";
     els.kicker.textContent = type === "truth" ? "🤫 YOUR TRUTH" : "🔥 YOUR DARE";
@@ -145,7 +152,7 @@
 
   function completeChallenge() {
     // Truths must have a picked or written answer — and it gets saved.
-    if (state.currentType === "truth") {
+    if (state.currentOptions.length > 0) {
       var answer = (els.customAnswer ? els.customAnswer.value : "").trim() || state.truthAnswer;
       if (!answer) {
         if (window.XmasFX) window.XmasFX.toast("💛 Pick an option — or write your own answer first.");
@@ -153,7 +160,7 @@
       }
       state.truthAnswer = answer;
       if (window.XmasLog) {
-        window.XmasLog.log("truth-answer", state.currentText, answer);
+        window.XmasLog.log(state.currentType === "truth" ? "truth-answer" : "dare-done", state.currentText, answer);
         window.XmasLog.pulse();
       }
     } else if (window.XmasLog && state.currentType === "dare") {

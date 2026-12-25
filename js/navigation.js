@@ -86,6 +86,9 @@
       // Delay slightly so the entrance animation paints first.
       setTimeout(function () { heading.focus({ preventScroll: true }); }, 60);
     }
+    if (window.XmasMusic && window.XmasMusic.onScreenChange) {
+      window.XmasMusic.onScreenChange(id);
+    }
     return true;
   }
 

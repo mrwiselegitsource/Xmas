@@ -17,7 +17,27 @@
      pick your contact — still works, one extra tap for her.
      ========================================================== */
   window.XMAS_CONFIG = {
-    whatsappNumber: ""
+    whatsappNumber: "",
+    // "Our music" — Elinam & Mawuli's song. Mawuli uploads it in chat;
+    // it lands here as assets/music/christmas.mp3.
+    ourMusic: "assets/music/christmas.mp3",
+    // Per-page gentle tracks (direct URLs — play automatically per screen
+    // once music is on; replace any URL with Mawuli's own link/file).
+    // Free music via Bensound.com (credit in the finale). Fallback chain
+    // in the music controller keeps music playing if a link ever dies.
+    pageMusic: {
+      welcome:   "https://www.bensound.com/bensound-music/bensound-tenderness.mp3",
+      intro:     "https://www.bensound.com/bensound-music/bensound-tenderness.mp3",
+      love:      "https://www.bensound.com/bensound-music/bensound-cute.mp3",
+      verify:    "https://www.bensound.com/bensound-music/bensound-pianomoment.mp3",
+      truthdare: "https://www.bensound.com/bensound-music/bensound-ukulele.mp3",
+      games:     "https://www.bensound.com/bensound-music/bensound-cute.mp3",
+      contract:  "https://www.bensound.com/bensound-music/bensound-tenderness.mp3",
+      gift:      "https://www.bensound.com/bensound-music/bensound-tenderness.mp3",
+      final:     "https://www.bensound.com/bensound-music/bensound-romantic.mp3"
+    },
+    fallbackMusic: "https://www.bensound.com/bensound-music/bensound-tenderness.mp3",
+    lastResortMusic: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3"
   };
 
   /* ==========================================================
@@ -142,8 +162,8 @@
   }
 
   /* ---------------- UI click sound for every button ----------------
-     Primary: bundled assets/audio/click.wav (a clean studio-style
-     tick — reliable, instant, works offline/in the future APK).
+     Primary: bundled assets/audio/click.wav — Kenney's CC0 "click2"
+     (see assets/audio/KENNEY-CC0-LICENSE.txt), reliable & instant.
      Fallback: a synthesized WebAudio tick if the file can't play.
      The love question keeps its dedicated sounds (buzz / chime),
      so the generic click is skipped for YES/NO. */
@@ -314,66 +334,157 @@
     burstHearts(r.left + r.width / 2, r.top + r.height / 2, count);
   }
 
-  /* ---------------- Background music ----------------
-     File expected at assets/music/christmas.mp3 (see its README).
-     Mobile browsers require a user gesture — our buttons provide it.
-     If the file is missing, we say so kindly instead of breaking. */
+  /* ---------------- Music system ----------------
+     Modes (the ♪ button cycles them):
+       off  — silent
+       page — a gentle track per screen, switches as Elinam moves
+              through the journey (starts from the Start-button tap,
+              which counts as the browser-required user gesture)
+       ours — Mawuli & Elinam's own song (assets/music/christmas.mp3),
+              kept playing across every page
+     Every mode has a fallback chain of URLs, so if one link/file
+     is missing the next candidate is tried automatically. */
+  function unique(list) {
+    var out = [];
+    list.forEach(function (u) { if (u && out.indexOf(u) === -1) out.push(u); });
+    return out;
+  }
+
   var music = {
     audio: null,
     btn: null,
     label: null,
-    failed: false,
+    mode: "off",
+    screen: "welcome",
+    candidates: [],
+    candIndex: 0,
+    trying: false,
+    lastErrorAt: 0,
+    warned: false,
+
+    config: function () { return window.XMAS_CONFIG || {}; },
 
     init: function () {
       this.audio = document.getElementById("bgMusic");
       this.btn = document.getElementById("musicBtn");
       this.label = document.getElementById("musicLabel");
+      this.screen = document.body.dataset.activeScreen || "welcome";
       if (!this.audio || !this.btn) return;
-
       var self = this;
-      this.audio.addEventListener("error", function () { self.failed = true; }, true);
+      this.audio.addEventListener("error", function () { self.handleError(); }, true);
       this.btn.addEventListener("click", function () { self.toggle(); });
-      this.audio.addEventListener("play", function () { self.paint(true); });
-      this.audio.addEventListener("pause", function () { self.paint(false); });
+      this.paint();
     },
 
-    paint: function (playing) {
-      if (!this.btn) return;
-      this.btn.setAttribute("aria-pressed", playing ? "true" : "false");
-      this.btn.setAttribute("aria-label", playing ? "Pause background music" : "Play background music");
-      this.btn.classList.toggle("is-playing", playing);
-      if (this.label) this.label.textContent = playing ? "Music playing ♪" : "Play our music";
-    },
-
-    play: function () {
-      if (!this.audio) return Promise.resolve(false);
-      var p = this.audio.play();
-      if (p && p.catch) {
-        return p.then(
-          function () { return true; },
-          function () { return false; }
-        );
+    candidatesFor: function (screenId) {
+      var cfg = this.config();
+      if (this.mode === "ours") {
+        return unique([cfg.ourMusic, cfg.fallbackMusic, cfg.lastResortMusic]);
       }
-      return Promise.resolve(true);
+      var primary = (cfg.pageMusic && cfg.pageMusic[screenId]) || cfg.fallbackMusic;
+      return unique([primary, cfg.fallbackMusic, cfg.ourMusic, cfg.lastResortMusic]);
     },
+
+    paint: function () {
+      if (!this.btn) return;
+      var playing = this.mode !== "off";
+      this.btn.setAttribute("aria-pressed", playing ? "true" : "false");
+      this.btn.setAttribute("aria-label",
+        this.mode === "ours" ? "Our song is playing — tap for page music or silence" :
+        this.mode === "page" ? "Page music is playing — tap for our song" :
+        "Play music");
+      this.btn.classList.toggle("is-playing", playing);
+      this.btn.classList.toggle("is-ours", this.mode === "ours");
+      if (this.label) {
+        this.label.textContent =
+          this.mode === "ours" ? "Our music ❤️" :
+          this.mode === "page" ? "Page music ♪" : "Play our music";
+      }
+    },
+
+    warnOnce: function (message) {
+      if (this.warned) return;
+      this.warned = true;
+      if (window.XmasFX) window.XmasFX.toast(message, 4200);
+    },
+
+    playCandidate: function (idx) {
+      var self = this;
+      if (idx >= this.candidates.length) {
+        this.mode = "off";
+        this.trying = false;
+        this.paint();
+        this.warnOnce("🎵 Music couldn't load right now — check your connection, or add our song at assets/music/christmas.mp3.");
+        return Promise.resolve(false);
+      }
+      this.candIndex = idx;
+      this.trying = true;
+      this.audio.src = this.candidates[idx];
+      this.audio.loop = true;
+      this.audio.volume = this.mode === "ours" ? 0.85 : 0.42;
+      var p;
+      try { p = this.audio.play(); } catch (e) { p = Promise.reject(e); }
+      return Promise.resolve(p).then(
+        function () { return true; },
+        function () {
+          if (self.mode === "off") return false;
+          return self.playCandidate(idx + 1);
+        }
+      );
+    },
+
+    handleError: function () {
+      if (this.mode === "off" || !this.trying) return;
+      var now = Date.now();
+      if (now - this.lastErrorAt < 800) return; // debounce double-fires
+      this.lastErrorAt = now;
+      this.playCandidate(this.candIndex + 1);
+    },
+
+    startPageMode: function (screenId) {
+      this.screen = screenId || this.screen || "welcome";
+      this.mode = "page";
+      this.candidates = this.candidatesFor(this.screen);
+      this.paint();
+      if (!this.audio) { this.mode = "off"; this.paint(); return Promise.resolve(false); }
+      return this.playCandidate(0);
+    },
+
+    // Backwards-compatible name used by the Start button.
+    play: function () { return this.startPageMode(); },
 
     toggle: function () {
       var self = this;
       if (!this.audio) return;
-      if (!this.audio.paused) {
+      if (this.mode === "off") {
+        this.startPageMode().then(function (ok) {
+          if (!ok) self.warnOnce("🎵 Tap again to start the music.");
+        });
+      } else if (this.mode === "page") {
+        this.mode = "ours";
+        this.candidates = this.candidatesFor(this.screen);
+        this.paint();
+        this.playCandidate(0).then(function (ok) {
+          if (ok && window.XmasFX) window.XmasFX.toast("❤️ Now playing our song — it stays with you on every page.");
+        });
+      } else {
+        this.mode = "off";
+        this.trying = false;
         this.audio.pause();
-        return;
+        this.paint();
       }
-      this.play().then(function (ok) {
-        if (!ok && self.audio && self.audio.networkState === 3) self.failed = true; // NETWORK_NO_SOURCE
-        if (!ok) {
-          toast(self.failed
-            ? "🎵 Mawuli, add your song at assets/music/christmas.mp3 to hear music here."
-            : "🎵 Tap again to start the music.", 3600);
-        }
-      });
+    },
+
+    onScreenChange: function (id) {
+      this.screen = id;
+      if (this.mode !== "page" || !this.audio) return;
+      var next = this.candidatesFor(id);
+      if (next[0] === this.candidates[0]) { this.candidates = next; return; }
+      this.candidates = next;
+      this.playCandidate(0);
     }
   };
+  window.XmasMusic = music;
 
   window.XmasFX = {
     toast: toast,

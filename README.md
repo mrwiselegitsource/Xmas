@@ -40,8 +40,15 @@ All asset paths are relative, so it also works under any sub-path or offline bun
 | Memory photos | drop photos at `assets/images/memory-1.jpg` … `memory-4.jpg` |
 | Voice notes | `assets/audio/` (ready for future voice-message features) |
 
-### Music
-Place an mp3 named exactly **`christmas.mp3`** in `assets/music/`. The ♪ button (bottom-right) plays/pauses it. If no file exists, the app still works perfectly — the button just explains where to add one. (Audio never autoplays silently; browsers require a tap, and the *Start* button counts as that tap.)
+### Music 🎵 — per-page tracks + "our song"
+
+The site has a small music system (the **♪ button**, bottom-right, cycles three modes):
+
+1. **Page music** — each screen has its own gentle track (direct URLs in `XMAS_CONFIG.pageMusic` in `js/media.js`, free music by Bensound.com, credited on the finale). It starts from the *Start* tap and **changes automatically as Elinam moves through the journey** — cozy piano on the welcome screen, playful ukulele on Truth or Dare, tender piano for the contract/gift/finale.
+2. **Our music ❤️** — Mawuli & Elinam's own song at `assets/music/christmas.mp3`. Tap ♪ once from page mode to switch to it; it then keeps playing across every page. **Easiest way to add it: attach the MP3 in the Arena chat and say "music for the website"** — it gets placed for you. Or drop the file in yourself with exactly that name (see the full AI-generation prompt in `assets/music/README.md`).
+3. **Off** — tap ♪ again.
+
+Every mode has an automatic fallback chain of URLs, so music keeps playing even if one link or file is missing. Replace any track URL in `js/media.js` with your own direct link or local file (e.g. `assets/music/page-welcome.mp3`) anytime. (Audio never autoplays before a tap — browsers require a gesture, and the *Start* button counts as that tap.)
 
 ### Photos
 Save your favourite couple photos as `memory-1.jpg`, `memory-2.jpg`, `memory-3.jpg`, `memory-4.jpg` in `assets/images/`. They appear automatically in the Memory Challenge; until then, pretty illustrated placeholders show instead.
@@ -64,7 +71,7 @@ Everything is saved on Elinam's device first (`localStorage`, key `elina-activit
 
 ### 🔊 Sounds
 
-Every button plays a short, clean UI **click** (`assets/audio/click.wav`, with a synthesized WebAudio fallback if the file can't play). The love question keeps dedicated sounds: **NO** gets a classic error buzz and **YES** a happy chime (WebAudio — no extra files needed).
+Every button plays a short, professional UI **click** — Kenney's CC0 `click2` sound, bundled at `assets/audio/click.wav` (license in `assets/audio/KENNEY-CC0-LICENSE.txt`, original pack: https://kenney.nl/assets/ui-audio), with a synthesized WebAudio fallback if the file can't play. Want a different click? Send a sound file or a download link in chat and it can be swapped in. The love question keeps dedicated sounds: **NO** gets a classic error buzz and **YES** a happy chime (WebAudio — no extra files needed).
 
 ## Project structure
 
