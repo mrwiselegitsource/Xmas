@@ -46,6 +46,26 @@ Place an mp3 named exactly **`christmas.mp3`** in `assets/music/`. The ♪ butto
 ### Photos
 Save your favourite couple photos as `memory-1.jpg`, `memory-2.jpg`, `memory-3.jpg`, `memory-4.jpg` in `assets/images/`. They appear automatically in the Memory Challenge; until then, pretty illustrated placeholders show instead.
 
+### 💌 "Write to Mawuli" — WhatsApp messages with a coded activity report
+
+After the intro, Elinam always has a **💌 Write to Mawuli** button (bottom-left). She can write a message at any point — after a Truth answer, a game, signing the contract, opening the gift… When she presses **Send to Mawuli**, WhatsApp opens with her message **plus a coded report of everything she did** (love-question taps, Truth answers, dare completions, game results, contract signing, gift opening). The report is scrambled (ROT13 of Base64) so nobody else can easily read it.
+
+**Put your WhatsApp number in `js/media.js`** (top, `XMAS_CONFIG.whatsappNumber`), in international format with digits only — e.g. Ghana: `"233241234567"`. Then her message goes straight to your chat. Leave it empty (`""`) and WhatsApp just asks her to pick your contact.
+
+**How you (Mawuli) read a coded report:** open the site, press F12 (or "Inspect"), go to the **Console**, and run:
+
+```js
+XmasLog.decodeReport(`XMAX1:...paste the whole coded block you received...`)
+```
+
+It returns a tidy object with her message and every activity. (Or ask your AI assistant to decode it for you.)
+
+Everything is saved on Elinam's device first (`localStorage`, key `elina-activity-log-v1`) — nothing is sent anywhere until *she* presses Send. The small **Copy coded message** button is a fallback for pasting the same payload anywhere else.
+
+### 🔊 Sounds
+
+Every button plays a short, clean UI **click** (`assets/audio/click.wav`, with a synthesized WebAudio fallback if the file can't play). The love question keeps dedicated sounds: **NO** gets a classic error buzz and **YES** a happy chime (WebAudio — no extra files needed).
+
 ## Project structure
 
 ```

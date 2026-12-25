@@ -99,6 +99,7 @@
     box.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
+        if (window.XmasFX) window.XmasFX.playClickSound();
         openGift();
       }
     });

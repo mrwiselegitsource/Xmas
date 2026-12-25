@@ -141,6 +141,71 @@
     tone(1318, 0.32, "sine", 0.11, 0.29);
   }
 
+  /* ---------------- UI click sound for every button ----------------
+     Primary: bundled assets/audio/click.wav (a clean studio-style
+     tick — reliable, instant, works offline/in the future APK).
+     Fallback: a synthesized WebAudio tick if the file can't play.
+     The love question keeps its dedicated sounds (buzz / chime),
+     so the generic click is skipped for YES/NO. */
+  var clickAudio = null;
+  var clickFileFailed = false;
+  function playClickWebAudio() {
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      var t = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(1950, t);
+      g.gain.setValueAtTime(0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.09);
+      var len = Math.max(1, Math.floor(ctx.sampleRate * 0.03));
+      var buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buffer.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = ctx.createBufferSource();
+      src.buffer = buffer;
+      var bp = ctx.createBiquadFilter();
+      bp.type = "bandpass"; bp.frequency.value = 3200; bp.Q.value = 0.8;
+      var ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.1, t);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+      src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+      src.start(t);
+    } catch (e) { /* silent fallback failure is fine */ }
+  }
+  function playClickSound() {
+    if (!clickFileFailed) {
+      try {
+        if (!clickAudio) {
+          clickAudio = new Audio("assets/audio/click.wav");
+          clickAudio.preload = "auto";
+          clickAudio.volume = 0.9;
+          clickAudio.addEventListener("error", function () { clickFileFailed = true; }, true);
+        }
+        clickAudio.currentTime = 0;
+        var p = clickAudio.play();
+        if (p && p.catch) {
+          p.catch(function () { clickFileFailed = true; playClickWebAudio(); });
+          return;
+        }
+        return;
+      } catch (e) { clickFileFailed = true; }
+    }
+    playClickWebAudio();
+  }
+  function initClickSounds() {
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest ? e.target.closest("button, .gift-box, a[href]") : null;
+      if (!t) return;
+      if (t.closest("#noBtn, #yesBtn")) return; // these have dedicated sounds
+      playClickSound();
+    });
+  }
+
   /* ---------------- Toast ---------------- */
   var toastTimer = null;
   function toast(message, ms) {
@@ -316,6 +381,7 @@
     burstFromElement: burstFromElement,
     playErrorSound: playErrorSound,
     playSuccessSound: playSuccessSound,
+    playClickSound: playClickSound,
     reducedMotion: reducedMotion
   };
   window.XmasMusic = music;
@@ -323,6 +389,7 @@
   function init() {
     initSnow();
     music.init();
+    initClickSounds();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
