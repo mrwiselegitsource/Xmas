@@ -426,6 +426,21 @@ code{background:rgba(0,0,0,.25);padding:1px 7px;border-radius:6px;font-size:.85e
 .final-sign{font-size:clamp(2.4rem,8vw,3.6rem);margin:6px 0 14px;color:var(--gold)}
 .final-ps{color:rgba(255,255,255,.75);max-width:480px;margin:0 auto 30px;line-height:1.6}
 .floating-hearts-bg span{position:absolute;bottom:-40px;animation:heart-rise linear infinite;opacity:.85;pointer-events:none}
+.couple-photos{display:flex;align-items:flex-start;justify-content:center;gap:14px;margin:6px 0 26px}
+.photo-card{position:relative;width:min(40vw,180px);aspect-ratio:4/5;margin:0;border-radius:20px;overflow:hidden;border:2px solid rgba(243,201,107,.65);background:linear-gradient(160deg,#6b1738,#2b0713);box-shadow:var(--shadow-md)}
+.photo-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-card img.img-missing{display:none}
+.photo-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:4rem}
+.photo-card figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 8px 10px;background:linear-gradient(to top,rgba(0,0,0,.65),transparent);font-size:1.55rem;z-index:2}
+.photo-heart{align-self:center;font-size:1.8rem;animation:heartbeat 1.6s ease-in-out infinite}
+.video-box{position:relative;width:min(92vw,560px);aspect-ratio:16/9;margin:0 auto 28px;border-radius:22px;overflow:hidden;border:2px solid rgba(243,201,107,.7);box-shadow:var(--shadow-lg);background:radial-gradient(100% 100% at 50% 0%,#5c2a4a,#1d0a24)}
+.her-video{width:100%;height:100%;display:block;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.video-box.has-video .her-video{opacity:1}
+.video-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;transition:opacity .5s ease}
+.video-box.has-video .video-fallback{opacity:0;pointer-events:none}
+.video-fallback-icon{font-size:2.6rem}
+.video-fallback-title{font-family:var(--font-script);font-size:clamp(1.8rem,6vw,2.4rem);color:var(--gold);margin:0;line-height:1.25}
+.video-fallback-sub{margin:0 0 10px;color:rgba(255,255,255,.85)}
 
 /* Burst hearts (spawned by js/media.js) */
 .burst-heart{position:fixed;pointer-events:none;z-index:65;will-change:transform,opacity}

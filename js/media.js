@@ -340,29 +340,47 @@
        page — a gentle track per screen, switches as Elinam moves
               through the journey (starts from the Start-button tap,
               which counts as the browser-required user gesture)
-       ours — Mawuli & Elinam's own song (assets/music/christmas.mp3),
+       ours — Mawuli's uploaded song (assets/music/christmas.mp3),
               kept playing across every page
-     Every mode has a fallback chain of URLs, so if one link/file
-     is missing the next candidate is tried automatically. */
+     Smoothness: two decks (players). While one plays the current
+     page's song, the other PRELOADS the next page's song, so page
+     changes CROSSFADE instead of stopping/starting — fade out,
+     fade in, no gaps. If a file/link is missing, an automatic
+     fallback chain tries the next candidate. */
   function unique(list) {
     var out = [];
     list.forEach(function (u) { if (u && out.indexOf(u) === -1) out.push(u); });
     return out;
   }
+  function sameUrl(a, b) {
+    if (!a || !b) return false;
+    try { return new URL(a, window.location.href).href === new URL(b, window.location.href).href; }
+    catch (e) { return a === b; }
+  }
+  var SCREEN_ORDER = ["welcome", "intro", "love", "verify", "truthdare", "games", "contract", "gift", "final"];
 
   var music = {
     audio: null,
+    decks: [],
+    activeIdx: 0,
     btn: null,
     label: null,
     mode: "off",
     screen: "welcome",
     candidates: [],
     candIndex: 0,
+    standbyCandidates: null,
+    preloadForScreen: null,
+    preloadIdx: -1,
     trying: false,
     lastErrorAt: 0,
+    lastStandbyErrorAt: 0,
     warned: false,
 
     config: function () { return window.XMAS_CONFIG || {}; },
+    deck: function () { return this.decks[this.activeIdx]; },
+    otherDeck: function () { return this.decks[this.activeIdx === 0 ? 1 : 0]; },
+    targetVolume: function () { return this.mode === "ours" ? 0.85 : 0.42; },
 
     init: function () {
       this.audio = document.getElementById("bgMusic");
@@ -370,8 +388,15 @@
       this.label = document.getElementById("musicLabel");
       this.screen = document.body.dataset.activeScreen || "welcome";
       if (!this.audio || !this.btn) return;
+      var standby = new Audio();
+      standby.preload = "auto";
+      standby.loop = true;
+      standby.volume = 0;
+      this.decks = [this.audio, standby];
+      this.activeIdx = 0;
       var self = this;
-      this.audio.addEventListener("error", function () { self.handleError(); }, true);
+      this.audio.addEventListener("error", function () { self.handleActiveError(); }, true);
+      standby.addEventListener("error", function () { self.handleStandbyError(); }, true);
       this.btn.addEventListener("click", function () { self.toggle(); });
       this.paint();
     },
@@ -408,49 +433,128 @@
       if (window.XmasFX) window.XmasFX.toast(message, 4200);
     },
 
-    playCandidate: function (idx) {
-      var self = this;
-      if (idx >= this.candidates.length) {
-        this.mode = "off";
-        this.trying = false;
-        this.paint();
-        this.warnOnce("🎵 Music couldn't load right now — check your connection, or add our song at assets/music/christmas.mp3.");
-        return Promise.resolve(false);
+    fade: function (deck, to, dur, done) {
+      if (!deck) { if (done) done(); return; }
+      deck._fade = (deck._fade || 0) + 1;
+      var id = deck._fade;
+      var from = deck.volume;
+      var t0 = Date.now();
+      function step() {
+        if (deck._fade !== id) return;
+        var progress = Math.min(1, (Date.now() - t0) / Math.max(1, dur));
+        deck.volume = from + (to - from) * progress;
+        if (progress < 1) setTimeout(step, 30);
+        else if (done) done();
       }
-      this.candIndex = idx;
-      this.trying = true;
-      this.audio.src = this.candidates[idx];
-      this.audio.loop = true;
-      this.audio.volume = this.mode === "ours" ? 0.85 : 0.42;
-      var p;
-      try { p = this.audio.play(); } catch (e) { p = Promise.reject(e); }
-      return Promise.resolve(p).then(
-        function () { return true; },
-        function () {
-          if (self.mode === "off") return false;
-          return self.playCandidate(idx + 1);
-        }
-      );
+      step();
     },
 
-    handleError: function () {
+    playDeck: function (deck) {
+      try {
+        var p = deck.play();
+        return Promise.resolve(p).then(function () { return true; }, function () { return false; });
+      } catch (e) { return Promise.resolve(false); }
+    },
+
+    failStop: function () {
+      this.mode = "off";
+      this.trying = false;
+      this.decks.forEach(function (d) { try { d.pause(); } catch (e) {} });
+      this.paint();
+      this.warnOnce("🎵 Music couldn't load right now — check your connection, or add our song at assets/music/christmas.mp3.");
+    },
+
+    playCandidate: function (idx, fadeIn) {
+      var self = this;
+      var deck = this.deck();
+      if (idx >= this.candidates.length) { this.failStop(); return Promise.resolve(false); }
+      this.candIndex = idx;
+      this.trying = true;
+      deck.loop = true;
+      deck.src = this.candidates[idx];
+      deck.volume = fadeIn ? 0 : this.targetVolume();
+      return this.playDeck(deck).then(function (ok) {
+        if (!ok) {
+          if (self.mode === "off") return false;
+          return self.playCandidate(idx + 1, fadeIn);
+        }
+        if (fadeIn) self.fade(deck, self.targetVolume(), 700);
+        return true;
+      });
+    },
+
+    handleActiveError: function () {
       if (this.mode === "off" || !this.trying) return;
       var now = Date.now();
-      if (now - this.lastErrorAt < 800) return; // debounce double-fires
+      if (now - this.lastErrorAt < 800) return;
       this.lastErrorAt = now;
-      this.playCandidate(this.candIndex + 1);
+      this.playCandidate(this.candIndex + 1, false);
+    },
+
+    transitionTo: function (cands, done) {
+      var self = this;
+      var deck = this.deck();
+      this.standbyCandidates = null;
+      this.preloadForScreen = null;
+      this.preloadIdx = -1;
+      this.fade(deck, 0, 350, function () {
+        self.candidates = cands;
+        self.playCandidate(0, true).then(function (ok) {
+          self.preloadNext();
+          if (done) done(ok);
+        });
+      });
+    },
+
+    preloadFor: function (screenId) {
+      if (this.mode !== "page") return;
+      var cands = this.candidatesFor(screenId);
+      if (!cands.length) return;
+      var standby = this.otherDeck();
+      if (this.preloadForScreen === screenId && this.standbyCandidates &&
+          sameUrl(standby.src, this.standbyCandidates[this.preloadIdx])) return;
+      this.preloadForScreen = screenId;
+      this.standbyCandidates = cands;
+      this.preloadIdx = 0;
+      standby.loop = true;
+      standby.volume = 0;
+      standby.src = cands[0];
+      try { standby.load(); } catch (e) {}
+    },
+
+    preloadNext: function () {
+      if (this.mode !== "page") return;
+      var idx = SCREEN_ORDER.indexOf(this.screen);
+      var next = SCREEN_ORDER[idx + 1];
+      if (next) this.preloadFor(next);
+    },
+
+    handleStandbyError: function () {
+      if (this.mode !== "page" || !this.standbyCandidates) return;
+      var now = Date.now();
+      if (now - this.lastStandbyErrorAt < 800) return;
+      this.lastStandbyErrorAt = now;
+      this.preloadIdx += 1;
+      var standby = this.otherDeck();
+      if (this.preloadIdx < this.standbyCandidates.length) {
+        standby.src = this.standbyCandidates[this.preloadIdx];
+        try { standby.load(); } catch (e) {}
+      }
     },
 
     startPageMode: function (screenId) {
+      var self = this;
       this.screen = screenId || this.screen || "welcome";
       this.mode = "page";
       this.candidates = this.candidatesFor(this.screen);
       this.paint();
       if (!this.audio) { this.mode = "off"; this.paint(); return Promise.resolve(false); }
-      return this.playCandidate(0);
+      return this.playCandidate(0, true).then(function (ok) {
+        if (ok) self.preloadNext();
+        return ok;
+      });
     },
 
-    // Backwards-compatible name used by the Start button.
     play: function () { return this.startPageMode(); },
 
     toggle: function () {
@@ -462,15 +566,19 @@
         });
       } else if (this.mode === "page") {
         this.mode = "ours";
-        this.candidates = this.candidatesFor(this.screen);
         this.paint();
-        this.playCandidate(0).then(function (ok) {
+        this.transitionTo(this.candidatesFor(this.screen), function (ok) {
           if (ok && window.XmasFX) window.XmasFX.toast("❤️ Now playing our song — it stays with you on every page.");
         });
       } else {
         this.mode = "off";
         this.trying = false;
-        this.audio.pause();
+        this.standbyCandidates = null;
+        this.preloadForScreen = null;
+        var deck = this.deck();
+        var other = this.otherDeck();
+        try { other.pause(); } catch (e) {}
+        this.fade(deck, 0, 400, function () { try { deck.pause(); } catch (e) {} });
         this.paint();
       }
     },
@@ -479,9 +587,35 @@
       this.screen = id;
       if (this.mode !== "page" || !this.audio) return;
       var next = this.candidatesFor(id);
-      if (next[0] === this.candidates[0]) { this.candidates = next; return; }
-      this.candidates = next;
-      this.playCandidate(0);
+      if (next[0] === this.candidates[0]) {
+        this.candidates = next;
+        this.preloadNext();
+        return;
+      }
+      var standby = this.otherDeck();
+      var canCrossfade = this.preloadForScreen === id && this.standbyCandidates &&
+        sameUrl(standby.src, this.standbyCandidates[this.preloadIdx]) &&
+        standby.readyState >= 3;
+      if (canCrossfade) {
+        var self = this;
+        var oldDeck = this.deck();
+        var incoming = standby;
+        this.candidates = next;
+        this.candIndex = this.preloadIdx;
+        this.activeIdx = this.activeIdx === 0 ? 1 : 0;
+        this.standbyCandidates = null;
+        this.preloadForScreen = null;
+        this.preloadIdx = -1;
+        this.fade(oldDeck, 0, 500, function () { try { oldDeck.pause(); } catch (e) {} });
+        incoming.volume = 0;
+        this.playDeck(incoming).then(function (ok) {
+          if (ok) { self.fade(incoming, self.targetVolume(), 700); }
+          else { self.playCandidate(self.candIndex + 1, true); }
+        });
+        this.preloadNext();
+      } else {
+        this.transitionTo(next);
+      }
     }
   };
   window.XmasMusic = music;

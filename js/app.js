@@ -337,11 +337,44 @@
       }
     }
 
+    var video = document.getElementById("herVideo");
+    var videoBox = document.getElementById("videoBox");
+    var videoPlayBtn = document.getElementById("videoPlayBtn");
+    if (video && videoBox) {
+      var revealVideo = function () { videoBox.classList.add("has-video"); };
+      video.addEventListener("loadedmetadata", revealVideo);
+      video.addEventListener("canplay", revealVideo);
+      if (videoPlayBtn) {
+        videoPlayBtn.addEventListener("click", function () {
+          var played = function () {
+            revealVideo();
+            if (!video.dataset.logged) {
+              video.dataset.logged = "1";
+              if (window.XmasLog) window.XmasLog.log("video", "Played her video 🎬", "");
+            }
+          };
+          var p = null;
+          try { p = video.play(); } catch (e) { /* handled below */ }
+          if (p && p.then) {
+            p.then(played, function () {
+              if (window.XmasFX) window.XmasFX.toast("🎬 The video will appear right here — Mawuli is adding it soon.");
+            });
+          } else {
+            played();
+          }
+        });
+      }
+    }
+
     var replay = document.getElementById("replayBtn");
     if (replay) {
       replay.addEventListener("click", function () {
         resetLoveQuestion();
         if (window.XmasGift) window.XmasGift.reset();
+        var hv = document.getElementById("herVideo");
+        var vb = document.getElementById("videoBox");
+        if (hv) { try { hv.pause(); hv.currentTime = 0; } catch (e) {} }
+        if (vb) vb.classList.remove("has-video");
         document.body.classList.remove("journey-started");
         if (window.XmasNav) window.XmasNav.show("welcome");
         if (window.XmasFX) window.XmasFX.toast("↻ Merry Christmas again, Elinam! 🎄");
