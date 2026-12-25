@@ -20,10 +20,11 @@
     if (!btn) return;
     btn.addEventListener("click", function () {
       // The tap is a perfect user gesture to start music on mobile.
-      if (window.XmasMusic && window.XmasMusic.audio && window.XmasMusic.audio.paused) {
-        window.XmasMusic.play().then(function (ok) {
+      // Gentle per-page music begins; the ♪ button can switch to "our song".
+      if (window.XmasMusic && window.XmasMusic.startPageMode) {
+        window.XmasMusic.startPageMode().then(function (ok) {
           if (!ok && window.XmasFX) {
-            window.XmasFX.toast("🎵 Add music later anytime with the ♪ button (bottom-right).");
+            window.XmasFX.toast("🎵 Music on/off anytime with the ♪ button (bottom-right).");
           }
         });
       }
