@@ -44,8 +44,8 @@ All asset paths are relative, so it also works under any sub-path or offline bun
 
 The site has a small music system (the **♪ button**, bottom-right, cycles three modes):
 
-1. **Page music** — each screen has its own gentle track (direct URLs in `XMAS_CONFIG.pageMusic` in `js/media.js`, free music by Bensound.com, credited on the finale). It starts from the *Start* tap and **changes automatically as Elinam moves through the journey** — cozy piano on the welcome screen, playful ukulele on Truth or Dare, tender piano for the contract/gift/finale.
-2. **Our music ❤️** — Mawuli & Elinam's own song at `assets/music/christmas.mp3`. Tap ♪ once from page mode to switch to it; it then keeps playing across every page. **Easiest way to add it: attach the MP3 in the Arena chat and say "music for the website"** — it gets placed for you. Or drop the file in yourself with exactly that name (see the full AI-generation prompt in `assets/music/README.md`).
+1. **Page music** — six of Mawuli's songs in `assets/music/` (`page-welcome.mp3` … `page-finale.mp3`, see that folder's README for the screen mapping — the *We Wish You a Merry Christmas* track belongs on the finale). It starts from the *Start* tap and **changes automatically as Elinam moves through the journey**. Until files are uploaded, gentle Bensound defaults stream in (credited on the finale) via the automatic fallback chain in `js/media.js` (`XMAS_CONFIG.pageMusic`).
+2. **Our music ❤️** — Mawuli & Elinam's own song at `assets/music/christmas.mp3`. Tap ♪ once from page mode to switch to it; it then keeps playing across every page. **Easiest way to add it: attach the MP3 in the Arena chat and say "music for the website"** — it gets placed for you. Or drop the file in yourself with exactly that name — same for the six page songs: upload them on GitHub into `assets/music/` with the names in that folder's README table. Files in the repo are served by Vercel as static files, so yes, it works when hosted. (The full AI-generation prompt is also in `assets/music/README.md`.)
 3. **Off** — tap ♪ again.
 
 Every mode has an automatic fallback chain of URLs, so music keeps playing even if one link or file is missing. Replace any track URL in `js/media.js` with your own direct link or local file (e.g. `assets/music/page-welcome.mp3`) anytime. (Audio never autoplays before a tap — browsers require a gesture, and the *Start* button counts as that tap.)
@@ -59,7 +59,7 @@ After the intro, Elinam always has a **💌 Write to Mawuli** button (bottom-lef
 
 **Put your WhatsApp number in `js/media.js`** (top, `XMAS_CONFIG.whatsappNumber`), in international format with digits only — e.g. Ghana: `"233241234567"`. Then her message goes straight to your chat. Leave it empty (`""`) and WhatsApp just asks her to pick your contact.
 
-**How you (Mawuli) read a coded report:** open the site, press F12 (or "Inspect"), go to the **Console**, and run:
+**How you (Mawuli) read a coded report (easiest):** open **`/decode.html`** on your deployed site (e.g. `https://xmas-for-babe.vercel.app/decode.html` — bookmark it; it's deliberately not linked in the app), paste the whole XMAX1 block, tap **Decode** — her message and every activity appear in order. Or open the site, press F12 (or "Inspect"), go to the **Console**, and run:
 
 ```js
 XmasLog.decodeReport(`XMAX1:...paste the whole coded block you received...`)

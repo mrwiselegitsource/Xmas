@@ -21,20 +21,20 @@
     // "Our music" — Elinam & Mawuli's song. Mawuli uploads it in chat;
     // it lands here as assets/music/christmas.mp3.
     ourMusic: "assets/music/christmas.mp3",
-    // Per-page gentle tracks (direct URLs — play automatically per screen
-    // once music is on; replace any URL with Mawuli's own link/file).
-    // Free music via Bensound.com (credit in the finale). Fallback chain
-    // in the music controller keeps music playing if a link ever dies.
+    // Per-page tracks — Mawuli's six downloaded songs, uploaded to the
+    // repo (see assets/music/README.md). Screens are grouped so the music
+    // flows without restarting mid-journey. If a file is missing, the
+    // fallback chain (Bensound below) plays instead — never silence.
     pageMusic: {
-      welcome:   "https://www.bensound.com/bensound-music/bensound-tenderness.mp3",
-      intro:     "https://www.bensound.com/bensound-music/bensound-tenderness.mp3",
-      love:      "https://www.bensound.com/bensound-music/bensound-cute.mp3",
-      verify:    "https://www.bensound.com/bensound-music/bensound-pianomoment.mp3",
-      truthdare: "https://www.bensound.com/bensound-music/bensound-ukulele.mp3",
-      games:     "https://www.bensound.com/bensound-music/bensound-cute.mp3",
-      contract:  "https://www.bensound.com/bensound-music/bensound-tenderness.mp3",
-      gift:      "https://www.bensound.com/bensound-music/bensound-tenderness.mp3",
-      final:     "https://www.bensound.com/bensound-music/bensound-romantic.mp3"
+      welcome:   "assets/music/page-welcome.mp3",
+      intro:     "assets/music/page-welcome.mp3",
+      love:      "assets/music/page-love.mp3",
+      verify:    "assets/music/page-love.mp3",
+      truthdare: "assets/music/page-truthdare.mp3",
+      games:     "assets/music/page-games.mp3",
+      contract:  "assets/music/page-contract.mp3",
+      gift:      "assets/music/page-finale.mp3",
+      final:     "assets/music/page-finale.mp3"
     },
     fallbackMusic: "https://www.bensound.com/bensound-music/bensound-tenderness.mp3",
     lastResortMusic: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3"

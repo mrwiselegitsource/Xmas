@@ -1,16 +1,42 @@
 # Music folder 🎵
 
-Drop your background song here and name it exactly:
+The site keeps playing even with **no files here yet** (gentle Bensound
+defaults stream in as fallback). Add your own songs and they take over
+automatically — no code changes needed.
 
-```
-christmas.mp3
-```
+## The six page songs (upload these names exactly)
 
-The ♪ button (bottom-right of the app) plays/pauses it. If no file is present the app still works — the button will gently explain that the music hasn't been added yet.
+Screens are grouped so music flows without restarting mid-journey:
 
-Tip: keep the file reasonably small (a 3–4 minute mp3 at ~128 kbps is ~3–4 MB) so the site stays fast on mobile data.
+| File name (exact) | Plays on | Pick a song that feels like… |
+|---|---|---|
+| `page-welcome.mp3` | Welcome + Intro | a warm Christmas morning opening |
+| `page-love.mp3` | "Do you love me?" + Verification | sweet & playful |
+| `page-truthdare.mp3` | Truth or Dare | upbeat, a little cheeky 🔥 |
+| `page-games.mp3` | Games hub | light & bouncy 🎮 |
+| `page-contract.mp3` | Love Contract | gentle, tender piano 💍 |
+| `page-finale.mp3` | Gift reveal + **Finale** | **"We Wish You a Merry Christmas"** goes here 🎄 |
 
----
+Plus the couple's own song:
+
+| `christmas.mp3` | **Our music ❤️** mode (♪ button) — plays through every page |
+
+## How to upload from GitHub (works on Vercel ✔️)
+
+Files committed in this folder are deployed and served by Vercel like any
+other static file — yes, it works when hosted.
+
+1. Open the repo on **github.com** → click the **`assets/music`** folder.
+2. Click **Add file → Upload files**.
+3. Drag your MP3s in — rename each one to the exact names in the table
+   above *before* uploading (e.g. your "We Wish You a Merry Christmas"
+   download becomes `page-finale.mp3`).
+4. Commit directly to `main`. Vercel redeploys, and the new songs play.
+
+Tips: keep each file under ~10 MB (GitHub's web uploader allows 25 MB per
+file); 128 kbps MP3 is plenty and loads fast on phones. Can't decide which
+song fits a slot? Play the first 15 seconds of each — opening = calm,
+Truth or Dare = energetic, finale = the big merry one.
 
 ## 🎼 Full AI music prompt — copy, paste & generate
 
